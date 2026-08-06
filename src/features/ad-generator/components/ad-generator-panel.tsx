@@ -12,7 +12,7 @@ import { AD_PLATFORMS, AD_PLATFORM_VALUES, AD_VARIANTS_KEPT } from '@/domain/ad-
 
 import { generateAdVariants } from '../actions';
 import { initialGenerateAdVariantsState } from '../state';
-import { AdVariantDraftCard } from './ad-variant-draft-card';
+import { AdDraftCarousel } from './ad-draft-carousel';
 
 interface AdGeneratorPanelProps {
   campaignId: string;
@@ -127,18 +127,18 @@ export function AdGeneratorPanel({ campaignId, campaignUrl }: AdGeneratorPanelPr
         ) : null}
 
         {showDrafts ? (
-          <div key={result.generatedAt} className="grid gap-5">
-            {result.variants.map((draft, index) => (
-              <AdVariantDraftCard
-                key={index}
-                draft={draft}
-                platform={result.platform}
-                campaignId={campaignId}
-                campaignUrl={campaignUrl}
-                index={index}
-              />
-            ))}
-          </div>
+          /*
+            The key stays on the carousel. Remounting the subtree on every
+            generation is what returns the carousel to its first variant, with
+            no effect syncing an index against a changing array.
+          */
+          <AdDraftCarousel
+            key={result.generatedAt}
+            drafts={result.variants}
+            platform={result.platform}
+            campaignId={campaignId}
+            campaignUrl={campaignUrl}
+          />
         ) : null}
 
         {showEmptyState ? (
