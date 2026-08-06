@@ -34,7 +34,7 @@ export const AD_PLATFORMS: Record<AdPlatform, AdPlatformSpec> = {
   google: {
     label: 'Google Ads',
     headline: { min: 15, max: 30 },
-    description: { min: 55, max: 200 },
+    description: { min: 55, max: 90 },
     cta: { min: 8, max: 25 },
     guidance:
       'Google search ads: the reader is already searching for this, so lead with the offer and stay literal. No emoji, no ALL CAPS, no exclamation marks.',
@@ -42,7 +42,7 @@ export const AD_PLATFORMS: Record<AdPlatform, AdPlatformSpec> = {
   meta: {
     label: 'Meta',
     headline: { min: 20, max: 40 },
-    description: { min: 60, max: 200 },
+    description: { min: 60, max: 125 },
     cta: { min: 8, max: 25 },
     guidance:
       'Meta feed ads: the reader is scrolling and was not looking for this, so open on the hook and name the problem before the product. Conversational, still no emoji.',
