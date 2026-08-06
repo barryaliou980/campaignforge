@@ -9,6 +9,7 @@ export interface CampaignListItem {
   seoTitle: string;
   seoDescription: string;
   createdAt: Date;
+  _count: { utmLinks: number };
 }
 
 /** Fixed locale so the server render and the client hydration agree. */
@@ -45,7 +46,11 @@ export function CampaignList({ campaigns }: CampaignListProps) {
     <ul className="grid gap-4">
       {campaigns.map((campaign) => (
         <li key={campaign.id}>
-          <Card>
+          {/*
+            The card is `relative` and the title link stretches over it, so the whole
+            card is clickable while screen readers still see a single link.
+          */}
+          <Card className="relative transition-colors hover:border-primary/40 focus-within:border-primary/40">
             <CardHeader>
               <CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="font-mono text-xs">{campaign.keyword}</span>
@@ -53,8 +58,24 @@ export function CampaignList({ campaigns }: CampaignListProps) {
                 <time dateTime={campaign.createdAt.toISOString()} className="text-xs">
                   {formatDate.format(campaign.createdAt)}
                 </time>
+                {campaign._count.utmLinks > 0 ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-xs">
+                      {campaign._count.utmLinks}{' '}
+                      {campaign._count.utmLinks === 1 ? 'link' : 'links'}
+                    </span>
+                  </>
+                ) : null}
               </CardDescription>
-              <CardTitle className="text-base leading-snug">{campaign.seoTitle}</CardTitle>
+              <CardTitle className="text-base leading-snug">
+                <Link
+                  href={`/campaigns/${campaign.id}`}
+                  className="after:absolute after:inset-0 after:rounded-xl"
+                >
+                  {campaign.seoTitle}
+                </Link>
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">{campaign.seoDescription}</p>

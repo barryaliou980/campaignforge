@@ -20,6 +20,7 @@ export default async function CampaignsPage() {
       seoTitle: true,
       seoDescription: true,
       createdAt: true,
+      _count: { select: { utmLinks: true } },
     },
   });
 
