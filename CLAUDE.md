@@ -12,7 +12,7 @@ and each campaign can hold multiple UTM tracking links (`UtmLink`, one-to-many).
 - Mutations (create/update/delete) via Server Actions only. Do NOT create REST routes for mutations.
 - Read-only public data is exposed through a single Route Handler: `GET /api/campaigns`.
 - Prisma ORM with PostgreSQL (Neon), connection string in `DATABASE_URL`.
-- AI generation via Google Gemini (`@google/genai`, model `gemini-2.0-flash`), key in `GEMINI_API_KEY`. Do NOT use OpenAI.
+- AI generation via Google Gemini (`@google/genai`, model `gemini-3.6-flash`), key in `GEMINI_API_KEY`. Do NOT use OpenAI.
 - Tailwind CSS. shadcn/ui primitives live in `components/ui/`.
 - Validation with Zod. Forms with `useActionState` and `useFormStatus`.
 
