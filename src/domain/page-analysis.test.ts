@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeUrl } from './page-analysis';
+import {
+  EXTRACT_TEXT_MAX,
+  MIN_TEXT_LENGTH,
+  extractPageContent,
+  hasEnoughContent,
+  normalizeUrl,
+} from './page-analysis';
 
 describe('normalizeUrl', () => {
   it('assumes https when the scheme is missing', () => {
@@ -123,5 +129,161 @@ describe('normalizeUrl', () => {
       // Regression guard: opaque scheme rejection must not be loosened by port pattern changes.
       expect(normalizeUrl('mailto:someone@example.com')).toBeNull();
     });
+  });
+});
+
+const PAGE = `
+  <!doctype html>
+  <html lang="en">
+    <head>
+      <title>  Running shoes for flat feet  </title>
+      <meta name="description" content="Arch support that actually holds up." />
+      <style>body { color: red; }</style>
+    </head>
+    <body>
+      <nav>Home Shop Contact</nav>
+      <h1>Shoes built for flat arches</h1>
+      <p>We fit runners who overpronate.</p>
+      <h2>How we measure</h2>
+      <script>window.analytics = 1;</script>
+      <footer>All rights reserved</footer>
+    </body>
+  </html>
+`;
+
+describe('extractPageContent', () => {
+  it('reads and trims the title', () => {
+    expect(extractPageContent(PAGE).title).toBe('Running shoes for flat feet');
+  });
+
+  it('reads the meta description', () => {
+    expect(extractPageContent(PAGE).metaDescription).toBe(
+      'Arch support that actually holds up.',
+    );
+  });
+
+  it('collects h1 to h3 in document order', () => {
+    expect(extractPageContent(PAGE).headings).toEqual([
+      'Shoes built for flat arches',
+      'How we measure',
+    ]);
+  });
+
+  it('keeps the body copy', () => {
+    expect(extractPageContent(PAGE).text).toContain('We fit runners who overpronate.');
+  });
+
+  it('drops script, style, nav and footer content', () => {
+    const { text } = extractPageContent(PAGE);
+
+    expect(text).not.toContain('window.analytics');
+    expect(text).not.toContain('color: red');
+    expect(text).not.toContain('All rights reserved');
+    expect(text).not.toContain('Home Shop Contact');
+  });
+
+  it('strips tags from fixture content', () => {
+    expect(extractPageContent(PAGE).text).not.toMatch(/[<>]/);
+  });
+
+  it('collapses whitespace', () => {
+    expect(extractPageContent('<p>a\n\n   b</p>').text).toBe('a b');
+  });
+
+  it('decodes the common HTML entities', () => {
+    expect(extractPageContent('<p>Tom &amp; Jerry&nbsp;run</p>').text).toBe('Tom & Jerry run');
+  });
+
+  it('truncates very long pages', () => {
+    const long = `<p>${'a'.repeat(EXTRACT_TEXT_MAX + 500)}</p>`;
+
+    expect(extractPageContent(long).text).toHaveLength(EXTRACT_TEXT_MAX);
+  });
+
+  it('returns empty fields rather than throwing on markup it cannot parse', () => {
+    expect(extractPageContent('')).toEqual({
+      title: '',
+      metaDescription: '',
+      headings: [],
+      text: '',
+    });
+  });
+
+  it('reads a meta description written with content before name', () => {
+    const html = '<meta content="Reversed order." name="description">';
+
+    expect(extractPageContent(html).metaDescription).toBe('Reversed order.');
+  });
+
+  it('removes unclosed script tags and their payload', () => {
+    const html = '<p>Real content</p><script>alert("injected");';
+
+    const { text } = extractPageContent(html);
+    expect(text).toContain('Real content');
+    expect(text).not.toContain('alert');
+    expect(text).not.toContain('injected');
+  });
+
+  it('removes unclosed style tags and their payload', () => {
+    const html = '<p>Real content</p><style>body { color: red }';
+
+    const { text } = extractPageContent(html);
+    expect(text).toContain('Real content');
+    expect(text).not.toContain('color: red');
+  });
+
+  it('still extracts well-formed pages correctly after the unclosed-tag pass', () => {
+    // Guard against the second pass over-matching on well-formed documents
+    const wellFormed = `
+      <title>Test</title>
+      <p>Page body</p>
+      <script>console.log('ok');</script>
+      <footer>Footer text</footer>
+    `;
+
+    const extract = extractPageContent(wellFormed);
+    expect(extract.title).toBe('Test');
+    expect(extract.text).toContain('Page body');
+    expect(extract.text).not.toContain('console.log');
+    expect(extract.text).not.toContain('Footer');
+  });
+
+  it('returns false for hasEnoughContent when only bulk is unclosed script', () => {
+    // Demonstrate the security fix: a page with only an unclosed script and minimal real text
+    const html = `<p>Hi</p><script>const payload = '${'x'.repeat(EXTRACT_TEXT_MAX)}';`;
+
+    const extract = extractPageContent(html);
+    // The unclosed script and its huge payload should be stripped
+    expect(extract.text).toContain('Hi');
+    expect(extract.text.length).toBeLessThan(EXTRACT_TEXT_MAX);
+    // With such little real content, hasEnoughContent should reject it
+    expect(hasEnoughContent(extract)).toBe(false);
+  });
+});
+
+describe('hasEnoughContent', () => {
+  const enoughText = 'a'.repeat(MIN_TEXT_LENGTH);
+
+  it('accepts a page with a title and enough text', () => {
+    expect(
+      hasEnoughContent({ title: 'A page', metaDescription: '', headings: [], text: enoughText }),
+    ).toBe(true);
+  });
+
+  it('rejects a page with too little text', () => {
+    expect(
+      hasEnoughContent({
+        title: 'A page',
+        metaDescription: '',
+        headings: [],
+        text: 'a'.repeat(MIN_TEXT_LENGTH - 1),
+      }),
+    ).toBe(false);
+  });
+
+  it('rejects a page with no title', () => {
+    expect(
+      hasEnoughContent({ title: '', metaDescription: '', headings: [], text: enoughText }),
+    ).toBe(false);
   });
 });
