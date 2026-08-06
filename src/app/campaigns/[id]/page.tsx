@@ -53,6 +53,11 @@ export default async function CampaignDetailPage({ params }: PageProps<'/campaig
           createdAt: true,
         },
       },
+      /* `utmLinks` arrives in full above, so only the ad variants need counting
+         for the delete dialog's warning. */
+      _count: {
+        select: { adVariants: true },
+      },
     },
   });
 
@@ -60,9 +65,11 @@ export default async function CampaignDetailPage({ params }: PageProps<'/campaig
     notFound();
   }
 
+  const { _count, ...campaignFields } = campaign;
+
   return (
     <PageShell>
-      <CampaignDetail campaign={campaign} />
+      <CampaignDetail campaign={{ ...campaignFields, adVariantCount: _count.adVariants }} />
     </PageShell>
   );
 }

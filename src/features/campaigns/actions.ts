@@ -1,11 +1,18 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 
 import { db } from '@/lib/db';
-import { saveCampaignSchema, updateCampaignSchema } from '@/schemas/campaign';
+import {
+  deleteCampaignSchema,
+  saveCampaignSchema,
+  updateCampaignSchema,
+} from '@/schemas/campaign';
 
 import type {
+  DeleteCampaignResult,
+  DeleteCampaignState,
   SaveCampaignResult,
   SaveCampaignState,
   UpdateCampaignResult,
@@ -74,4 +81,38 @@ export async function updateCampaign(
     console.error('updateCampaign failed', error);
     return { ok: false, error: 'Could not save your changes. Try again in a moment.' };
   }
+}
+
+export async function deleteCampaign(
+  _previousState: DeleteCampaignState,
+  formData: FormData,
+): Promise<DeleteCampaignResult> {
+  const parsed = deleteCampaignSchema.safeParse({ id: formData.get('id') });
+
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0].message };
+  }
+
+  const { id } = parsed.data;
+
+  try {
+    // The Prisma cascade takes the utmLinks and adVariants with it, so this one
+    // delete is the whole write. A missing id throws P2025 and lands in the
+    // catch, which is right: the row is gone either way, and the message stays
+    // generic rather than confirming whether an id exists.
+    await db.campaign.delete({ where: { id } });
+  } catch (error) {
+    console.error('deleteCampaign failed', error);
+    return { ok: false, error: 'Could not delete that campaign. Try again in a moment.' };
+  }
+
+  revalidatePath(`/campaigns/${id}`);
+  revalidatePath('/campaigns');
+
+  /*
+    Outside the try/catch on purpose. `redirect` works by throwing a NEXT_REDIRECT
+    error; inside the block above, the catch would swallow it and show "Could not
+    delete" after a delete that in fact succeeded.
+  */
+  redirect('/campaigns');
 }
