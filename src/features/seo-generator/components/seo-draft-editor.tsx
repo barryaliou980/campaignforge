@@ -18,9 +18,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { SEO_DESCRIPTION_RANGE, SEO_TITLE_RANGE } from '@/domain/seo';
-import { initialSaveCampaignState, saveCampaign } from '@/features/campaigns/actions';
+import { saveCampaign } from '@/features/campaigns/actions';
+import { initialSaveCampaignState } from '@/features/campaigns/state';
 
-import type { SeoDraft } from '../actions';
+import type { SeoDraft } from '../state';
 
 interface SeoDraftEditorProps {
   draft: SeoDraft;

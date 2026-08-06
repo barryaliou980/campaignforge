@@ -1,6 +1,6 @@
 import { GoogleGenAI, type Schema } from '@google/genai';
 
-export const GEMINI_MODEL = 'gemini-2.0-flash';
+export const GEMINI_MODEL = 'gemini-3.6-flash';
 
 const REQUEST_TIMEOUT_MS = 15_000;
 

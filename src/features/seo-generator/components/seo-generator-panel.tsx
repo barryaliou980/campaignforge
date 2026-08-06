@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { KEYWORD_RANGE } from '@/domain/seo';
 
-import { generateSeo, initialGenerateSeoState } from '../actions';
+import { generateSeo } from '../actions';
+import { initialGenerateSeoState } from '../state';
 import { SeoDraftEditor } from './seo-draft-editor';
 
 export function SeoGeneratorPanel() {

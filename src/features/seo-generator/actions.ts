@@ -6,20 +6,7 @@ import { buildSeoPrompt } from '@/domain/seo';
 import { GeminiError, generateJson, type GeminiFailureReason } from '@/lib/gemini';
 import { generateSeoSchema, seoGenerationSchema } from '@/schemas/seo';
 
-export interface SeoDraft {
-  keyword: string;
-  seoTitle: string;
-  seoDescription: string;
-  /** Lets the editor reset itself when a fresh draft arrives. */
-  generatedAt: number;
-}
-
-export type GenerateSeoResult = { ok: true; data: SeoDraft } | { ok: false; error: string };
-
-/** Pristine form: not a success, not an error yet. */
-export type GenerateSeoState = GenerateSeoResult | { ok: false; error: null };
-
-export const initialGenerateSeoState: GenerateSeoState = { ok: false, error: null };
+import type { GenerateSeoResult, GenerateSeoState } from './state';
 
 const RESPONSE_SCHEMA: Schema = {
   type: Type.OBJECT,
