@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SEO_DESCRIPTION_RANGE, SEO_TITLE_RANGE, getLengthVerdict } from './seo';
+import { SEO_DESCRIPTION_RANGE, SEO_TITLE_RANGE, getLengthVerdict } from '@/domain/seo';
 
 describe('getLengthVerdict', () => {
   const range = { min: 30, max: 60 };

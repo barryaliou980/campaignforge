@@ -7,7 +7,7 @@ import {
   deleteAdVariantSchema,
   generateAdVariantsSchema,
   saveAdVariantSchema,
-} from './ad-copy';
+} from '@/schemas/ad-copy';
 
 describe('generateAdVariantsSchema', () => {
   it('accepts a declared platform', () => {

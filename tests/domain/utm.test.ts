@@ -6,7 +6,7 @@ import {
   buildUtmUrl,
   normalizeBaseUrl,
   slugifyUtmValue,
-} from './utm';
+} from '@/domain/utm';
 
 describe('slugifyUtmValue', () => {
   it('lowercases and hyphenates a multi-word value', () => {

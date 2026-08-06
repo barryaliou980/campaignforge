@@ -8,9 +8,9 @@ import {
   extractPageContent,
   hasEnoughContent,
   normalizeUrl,
-} from './page-analysis';
-import { SEO_DESCRIPTION_RANGE, SEO_TITLE_RANGE } from './seo';
-import { UTM_VALUE_MAX } from './utm';
+} from '@/domain/page-analysis';
+import { SEO_DESCRIPTION_RANGE, SEO_TITLE_RANGE } from '@/domain/seo';
+import { UTM_VALUE_MAX } from '@/domain/utm';
 
 describe('normalizeUrl', () => {
   it('assumes https when the scheme is missing', () => {

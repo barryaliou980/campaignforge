@@ -10,7 +10,7 @@ import {
   isAdPlatform,
   normalizeAdVariant,
   selectVariants,
-} from './ad-copy';
+} from '@/domain/ad-copy';
 
 /** A draft that comfortably fits both platforms unless a field is overridden. */
 function draft(

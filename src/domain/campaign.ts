@@ -44,3 +44,50 @@ export function normalizeCampaignDraft(draft: CampaignDraft): CampaignDraft {
     ...normalizeCampaignEdit(draft),
   };
 }
+
+/**
+ * The row shape `GET /api/campaigns` selects. Declared here rather than derived
+ * from Prisma's types so this file keeps its no-framework-imports contract.
+ */
+export interface CampaignRow {
+  id: string;
+  url: string;
+  description: string;
+  targetAudience: string;
+  seoTitle: string;
+  seoDescription: string;
+  createdAt: Date;
+  _count: { utmLinks: number; adVariants: number };
+}
+
+/** What the public endpoint is allowed to return. */
+export interface PublicCampaign {
+  id: string;
+  url: string;
+  description: string;
+  targetAudience: string;
+  seoTitle: string;
+  seoDescription: string;
+  createdAt: string;
+  utmLinkCount: number;
+  adVariantCount: number;
+}
+
+/**
+ * Shape a stored campaign into its public form: relation counts flattened,
+ * timestamp serialised, every field named explicitly so widening the query
+ * cannot silently widen the payload.
+ */
+export function toPublicCampaign(row: CampaignRow): PublicCampaign {
+  return {
+    id: row.id,
+    url: row.url,
+    description: row.description,
+    targetAudience: row.targetAudience,
+    seoTitle: row.seoTitle,
+    seoDescription: row.seoDescription,
+    createdAt: row.createdAt.toISOString(),
+    utmLinkCount: row._count.utmLinks,
+    adVariantCount: row._count.adVariants,
+  };
+}

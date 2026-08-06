@@ -2,13 +2,14 @@
 
 ## Project
 
-CampaignForge — a marketing tool. Two features linked by a campaign:
-a keyword generates an SEO title + meta description via AI (a `Campaign`),
-and each campaign can hold multiple UTM tracking links (`UtmLink`, one-to-many).
+CampaignForge — a marketing tool. Features linked by a campaign: a product URL is
+analysed by AI into a description, a target audience, an SEO title and a meta
+description (a `Campaign`); each campaign can then hold multiple UTM tracking links
+(`UtmLink`, one-to-many) and multiple ad variants (`AdVariant`, one-to-many).
 
 ## Stack
 
-- Next.js 15, App Router, `src/` directory, TypeScript strict.
+- Next.js 16, App Router, `src/` directory, TypeScript strict.
 - Mutations (create/update/delete) via Server Actions only. Do NOT create REST routes for mutations.
 - Read-only public data is exposed through a single Route Handler: `GET /api/campaigns`.
 - Prisma ORM with PostgreSQL (Neon), connection string in `DATABASE_URL`.
@@ -29,7 +30,8 @@ and each campaign can hold multiple UTM tracking links (`UtmLink`, one-to-many).
 
 - `src/app/` — routing and pages. Pages compose features; keep logic out of them.
 - `src/app/api/campaigns/route.ts` — read-only Route Handler exposing campaigns as JSON.
-- `src/features/<feature>/` — one folder per feature (`seo-generator`, `campaigns`, `utm-builder`), each with `components/` and `actions.ts`.
+- `src/features/<feature>/` — one folder per feature (`seo-generator`, `campaigns`, `utm-builder`, `ad-generator`), each with `components/` and `actions.ts`.
+- `tests/` — the whole test suite, mirroring `src/` (`tests/domain/`, `tests/schemas/`, `tests/app/api/`). No test files live under `src/`.
 - `src/domain/` — pure business logic only. Files here must not import `next`, `prisma`, `react`, or call `fetch`.
 - `src/schemas/` — Zod schemas shared between client and server.
 - `src/lib/db.ts` — Prisma client singleton. Do NOT instantiate `new PrismaClient()` anywhere else.
@@ -79,8 +81,9 @@ and each campaign can hold multiple UTM tracking links (`UtmLink`, one-to-many).
 
 Source of truth is `prisma/schema.prisma`:
 
-- `Campaign`: `id`, `keyword`, `seoTitle`, `seoDescription`, `createdAt`, `utmLinks[]`.
+- `Campaign`: `id`, `url`, `description`, `targetAudience`, `seoTitle`, `seoDescription`, `createdAt`, `updatedAt`, `utmLinks[]`, `adVariants[]`.
 - `UtmLink`: `id`, `campaignId` (FK, onDelete Cascade), `baseUrl`, `utmSource`, `utmMedium`, `utmCampaign`, `finalUrl`, `createdAt`.
+- `AdVariant`: `id`, `campaignId` (FK, onDelete Cascade), `platform`, `headline`, `description`, `cta`, `createdAt`.
 
 Change the schema only via a Prisma migration followed by `prisma generate`. Never edit the database by hand.
 

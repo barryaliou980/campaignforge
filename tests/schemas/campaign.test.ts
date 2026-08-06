@@ -7,7 +7,7 @@ import {
 } from '@/domain/campaign';
 import { SEO_TITLE_RANGE } from '@/domain/seo';
 
-import { saveCampaignSchema, updateCampaignSchema } from './campaign';
+import { saveCampaignSchema, updateCampaignSchema } from '@/schemas/campaign';
 
 const validDraft = {
   url: 'https://example.com/running-shoes',
