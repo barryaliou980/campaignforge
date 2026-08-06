@@ -1,18 +1,12 @@
-import { Link2 } from 'lucide-react';
-
 import { CharacterMeter } from '@/components/shared/character-meter';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { SEO_DESCRIPTION_RANGE, SEO_TITLE_RANGE } from '@/domain/seo';
+import { slugifyUtmValue } from '@/domain/utm';
+import { UtmLinkForm } from '@/features/utm-builder/components/utm-link-form';
+import { UtmLinkList } from '@/features/utm-builder/components/utm-link-list';
+import type { CampaignUtmLink } from '@/features/utm-builder/state';
 
-export interface CampaignUtmLink {
-  id: string;
-  baseUrl: string;
-  utmSource: string;
-  utmMedium: string;
-  utmCampaign: string;
-  finalUrl: string;
-  createdAt: Date;
-}
+export type { CampaignUtmLink };
 
 export interface CampaignDetailData {
   id: string;
@@ -94,29 +88,12 @@ export function CampaignDetail({ campaign }: CampaignDetailProps) {
           ) : null}
         </div>
 
-        {campaign.utmLinks.length === 0 ? (
-          <div className="grid justify-items-center gap-2 rounded-lg border border-dashed p-8 text-center">
-            <Link2 className="size-5 text-muted-foreground" aria-hidden="true" />
-            <p className="text-sm font-medium">No tracking links yet</p>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              UTM links built for this campaign will be listed here.
-            </p>
-          </div>
-        ) : (
-          <ul className="grid gap-3">
-            {campaign.utmLinks.map((link) => (
-              <li
-                key={link.id}
-                className="grid gap-1 rounded-lg border bg-card p-4 text-sm"
-              >
-                <p className="break-all font-mono text-xs">{link.finalUrl}</p>
-                <p className="text-xs text-muted-foreground">
-                  {link.utmSource} · {link.utmMedium} · {link.utmCampaign}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
+        <UtmLinkForm
+          campaignId={campaign.id}
+          defaultUtmCampaign={slugifyUtmValue(campaign.keyword)}
+        />
+
+        <UtmLinkList links={campaign.utmLinks} campaignId={campaign.id} />
       </section>
     </div>
   );
