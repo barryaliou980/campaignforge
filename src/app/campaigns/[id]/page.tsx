@@ -15,7 +15,7 @@ export async function generateMetadata({
   const { id } = await params;
   const campaign = await db.campaign.findUnique({
     where: { id },
-    select: { keyword: true, seoDescription: true },
+    select: { seoTitle: true, seoDescription: true },
   });
 
   if (!campaign) {
@@ -23,7 +23,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${campaign.keyword} — CampaignForge`,
+    title: `${campaign.seoTitle} — CampaignForge`,
     description: campaign.seoDescription,
   };
 }
@@ -35,10 +35,13 @@ export default async function CampaignDetailPage({ params }: PageProps<'/campaig
     where: { id },
     select: {
       id: true,
-      keyword: true,
+      url: true,
+      description: true,
+      targetAudience: true,
       seoTitle: true,
       seoDescription: true,
       createdAt: true,
+      updatedAt: true,
       utmLinks: {
         orderBy: { createdAt: 'desc' },
         select: {

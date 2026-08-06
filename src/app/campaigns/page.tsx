@@ -16,7 +16,7 @@ export default async function CampaignsPage() {
     orderBy: { createdAt: 'desc' },
     select: {
       id: true,
-      keyword: true,
+      url: true,
       seoTitle: true,
       seoDescription: true,
       createdAt: true,

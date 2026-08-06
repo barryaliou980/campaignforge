@@ -215,7 +215,7 @@ export function buildAnalysisPrompt(extract: PageExtract, url: string): string {
   return lines.filter((line): line is string => line !== null).join('\n');
 }
 
-/** Seeds `utm_campaign` on the detail page, the way the keyword used to. */
+/** Seeds `utm_campaign` on the detail page from the campaign's own address. */
 export function deriveUtmCampaignSlug(url: string): string {
   let parsed: URL;
 
