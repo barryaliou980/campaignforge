@@ -83,7 +83,9 @@ function UtmFormField({
 
 interface UtmLinkFormProps {
   campaignId: string;
-  /** Slug of the campaign keyword, used to seed utm_campaign. */
+  /** The campaign's own page, so the common case needs no typing. */
+  defaultBaseUrl: string;
+  /** Slug of the campaign URL, used to seed utm_campaign. */
   defaultUtmCampaign: string;
 }
 
@@ -91,8 +93,12 @@ interface UtmLinkFormProps {
  * Guided builder for a tracking link. The preview runs the same pure functions the
  * Server Action uses, so what the user sees is exactly what gets stored.
  */
-export function UtmLinkForm({ campaignId, defaultUtmCampaign }: UtmLinkFormProps) {
-  const [baseUrl, setBaseUrl] = useState('');
+export function UtmLinkForm({
+  campaignId,
+  defaultBaseUrl,
+  defaultUtmCampaign,
+}: UtmLinkFormProps) {
+  const [baseUrl, setBaseUrl] = useState(defaultBaseUrl);
   const [utmSource, setUtmSource] = useState('');
   const [utmMedium, setUtmMedium] = useState('');
   const [utmCampaign, setUtmCampaign] = useState(defaultUtmCampaign);
@@ -106,11 +112,11 @@ export function UtmLinkForm({ campaignId, defaultUtmCampaign }: UtmLinkFormProps
     }
 
     lastCreatedId.current = state.data.id;
-    setBaseUrl('');
+    setBaseUrl(defaultBaseUrl);
     setUtmSource('');
     setUtmMedium('');
     setUtmCampaign(defaultUtmCampaign);
-  }, [state, defaultUtmCampaign]);
+  }, [state, defaultBaseUrl, defaultUtmCampaign]);
 
   const error = state.ok ? null : state.error;
   const fieldErrors = state.ok ? undefined : state.fieldErrors;

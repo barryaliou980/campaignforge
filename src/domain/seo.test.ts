@@ -1,26 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  SEO_DESCRIPTION_RANGE,
-  SEO_TITLE_RANGE,
-  buildSeoPrompt,
-  getLengthVerdict,
-  normalizeKeyword,
-} from './seo';
-
-describe('normalizeKeyword', () => {
-  it('trims surrounding whitespace', () => {
-    expect(normalizeKeyword('  running shoes  ')).toBe('running shoes');
-  });
-
-  it('collapses repeated inner whitespace', () => {
-    expect(normalizeKeyword('running\t\n  shoes')).toBe('running shoes');
-  });
-
-  it('returns an empty string when the input is only whitespace', () => {
-    expect(normalizeKeyword('   ')).toBe('');
-  });
-});
+import { SEO_DESCRIPTION_RANGE, SEO_TITLE_RANGE, getLengthVerdict } from './seo';
 
 describe('getLengthVerdict', () => {
   const range = { min: 30, max: 60 };
@@ -64,30 +44,5 @@ describe('SEO ranges', () => {
   it('keeps every minimum below its maximum', () => {
     expect(SEO_TITLE_RANGE.min).toBeLessThan(SEO_TITLE_RANGE.max);
     expect(SEO_DESCRIPTION_RANGE.min).toBeLessThan(SEO_DESCRIPTION_RANGE.max);
-  });
-});
-
-describe('buildSeoPrompt', () => {
-  it('embeds the keyword', () => {
-    expect(buildSeoPrompt('running shoes')).toContain('running shoes');
-  });
-
-  it('states both character budgets so the model can respect them', () => {
-    const prompt = buildSeoPrompt('running shoes');
-
-    expect(prompt).toContain(String(SEO_TITLE_RANGE.max));
-    expect(prompt).toContain(String(SEO_DESCRIPTION_RANGE.max));
-  });
-
-  it('asks the model to answer in the language of the keyword', () => {
-    expect(buildSeoPrompt('chaussures de running')).toMatch(/language/i);
-  });
-
-  it('normalizes the keyword before embedding it', () => {
-    expect(buildSeoPrompt('  running   shoes ')).toContain('running shoes');
-  });
-
-  it('does not import framework code, so it runs in a plain node test', () => {
-    expect(typeof buildSeoPrompt).toBe('function');
   });
 });

@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 export interface CampaignListItem {
   id: string;
-  keyword: string;
+  url: string;
   seoTitle: string;
   seoDescription: string;
   createdAt: Date;
@@ -19,6 +19,15 @@ const formatDate = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
+/** The bare host reads better in a list than a full URL with its path and query. */
+function toHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./i, '');
+  } catch {
+    return url;
+  }
+}
+
 interface CampaignListProps {
   campaigns: CampaignListItem[];
 }
@@ -30,13 +39,13 @@ export function CampaignList({ campaigns }: CampaignListProps) {
         <Sparkles className="size-5 text-muted-foreground" aria-hidden="true" />
         <p className="text-sm font-medium">No campaigns yet</p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          Generate a draft from a keyword, edit it, and save it — it will show up here.
+          Analyse a page URL, edit what comes back, and save it — it will show up here.
         </p>
         <Link
           href="/"
           className="text-sm font-medium text-primary underline underline-offset-4"
         >
-          Generate your first campaign
+          Analyse your first page
         </Link>
       </div>
     );
@@ -53,7 +62,7 @@ export function CampaignList({ campaigns }: CampaignListProps) {
           <Card className="relative transition-colors hover:border-primary/40 focus-within:border-primary/40">
             <CardHeader>
               <CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-mono text-xs">{campaign.keyword}</span>
+                <span className="font-mono text-xs">{toHost(campaign.url)}</span>
                 <span aria-hidden="true">·</span>
                 <time dateTime={campaign.createdAt.toISOString()} className="text-xs">
                   {formatDate.format(campaign.createdAt)}

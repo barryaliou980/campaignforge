@@ -1,6 +1,6 @@
 export interface SavedCampaign {
   id: string;
-  keyword: string;
+  url: string;
 }
 
 export type SaveCampaignResult =
@@ -11,3 +11,11 @@ export type SaveCampaignResult =
 export type SaveCampaignState = SaveCampaignResult | { ok: false; error: null };
 
 export const initialSaveCampaignState: SaveCampaignState = { ok: false, error: null };
+
+export type UpdateCampaignResult =
+  | { ok: true; data: { id: string } }
+  | { ok: false; error: string };
+
+export type UpdateCampaignState = UpdateCampaignResult | { ok: false; error: null };
+
+export const initialUpdateCampaignState: UpdateCampaignState = { ok: false, error: null };
