@@ -2,32 +2,45 @@
  * Campaign business rules. Pure by contract — no framework imports, no I/O.
  */
 
-import { KEYWORD_RANGE } from './seo';
-
 export interface CampaignDraft {
-  keyword: string;
+  url: string;
+  description: string;
+  targetAudience: string;
   seoTitle: string;
   seoDescription: string;
 }
+
+/** What the detail page can change. The source url is not editable. */
+export type CampaignEdit = Omit<CampaignDraft, 'url'>;
 
 /**
  * Hard ceilings for what we accept into the database. They are deliberately far
  * above the advisory SERP budgets in `seo.ts`: those budgets drive the meters,
  * which warn but never block, so an "over-limit" draft must still be savable.
  */
-export const CAMPAIGN_TITLE_MAX = 200;
-export const CAMPAIGN_DESCRIPTION_MAX = 400;
-export const CAMPAIGN_KEYWORD_MAX = KEYWORD_RANGE.max;
+export const CAMPAIGN_URL_MAX = 2000;
+export const CAMPAIGN_DESCRIPTION_MAX = 1000;
+export const CAMPAIGN_AUDIENCE_MAX = 1000;
+export const CAMPAIGN_SEO_TITLE_MAX = 200;
+export const CAMPAIGN_SEO_DESCRIPTION_MAX = 400;
 
-/** Title and description render on a single SERP line, so no inner newlines survive. */
+/** Every stored field is single-line prose, so no inner newline survives. */
 function collapseWhitespace(value: string): string {
   return value.trim().replace(/\s+/g, ' ');
 }
 
+export function normalizeCampaignEdit(edit: CampaignEdit): CampaignEdit {
+  return {
+    description: collapseWhitespace(edit.description),
+    targetAudience: collapseWhitespace(edit.targetAudience),
+    seoTitle: collapseWhitespace(edit.seoTitle),
+    seoDescription: collapseWhitespace(edit.seoDescription),
+  };
+}
+
 export function normalizeCampaignDraft(draft: CampaignDraft): CampaignDraft {
   return {
-    keyword: collapseWhitespace(draft.keyword),
-    seoTitle: collapseWhitespace(draft.seoTitle),
-    seoDescription: collapseWhitespace(draft.seoDescription),
+    url: collapseWhitespace(draft.url),
+    ...normalizeCampaignEdit(draft),
   };
 }
