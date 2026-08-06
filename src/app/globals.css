@@ -388,6 +388,19 @@
   color: var(--color-muted-foreground);
 }
 
+/*
+  The wash is ink, like everything else on the bench - not neutral black. The
+  generated 10% is too light to read as modal on a putty background, so the
+  page behind stays legible enough to compete with the sheet on top of it.
+*/
+[data-slot="dialog-overlay"] {
+  background-color: --alpha(var(--color-foreground) / 45%);
+}
+
+[data-slot="dialog-content"] {
+  box-shadow: 0 24px 48px -24px --alpha(var(--color-foreground) / 55%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
