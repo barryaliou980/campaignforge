@@ -65,11 +65,13 @@ interface UtmLinkListProps {
 export function UtmLinkList({ links, campaignId }: UtmLinkListProps) {
   if (links.length === 0) {
     return (
-      <div className="grid justify-items-center gap-2 rounded-lg border border-dashed p-8 text-center">
-        <Link2 className="size-5 text-muted-foreground" aria-hidden="true" />
-        <p className="text-sm font-medium">No tracking links yet</p>
+      <div className="grid justify-items-center gap-2.5 rounded-xl border border-dashed border-border p-8 text-center bg-card/40">
+        <div className="flex size-10 items-center justify-center rounded-full bg-muted/80 text-muted-foreground">
+          <Link2 className="size-5" aria-hidden="true" />
+        </div>
+        <p className="text-sm font-semibold">No tracking links created yet</p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          Build one with the form above and it will be listed here.
+          Build your first UTM link above to generate tagged tracking URLs for Google, Facebook, Newsletter, or custom channels.
         </p>
       </div>
     );
