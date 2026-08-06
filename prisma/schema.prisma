@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Campaign {
+  id             String    @id @default(cuid())
+  keyword        String
+  seoTitle       String
+  seoDescription String
+  createdAt      DateTime  @default(now())
+  utmLinks       UtmLink[]
+}
+
+model UtmLink {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  baseUrl     String
+  utmSource   String
+  utmMedium   String
+  utmCampaign String
+  finalUrl    String
+  createdAt   DateTime @default(now())
+
+  @@index([campaignId])
+}
