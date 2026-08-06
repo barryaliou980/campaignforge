@@ -2,18 +2,12 @@
 
 import { useActionState, useState } from 'react';
 import Link from 'next/link';
-import { Check, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Check, TriangleAlert } from 'lucide-react';
 
 import { CharacterMeter } from '@/components/shared/character-meter';
+import { SerpPreview } from '@/components/shared/serp-preview';
 import { SubmitButton } from '@/components/shared/submit-button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -44,49 +38,24 @@ export function CampaignDraftEditor({ draft }: CampaignDraftEditorProps) {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="text-base leading-snug">Analysis of this page</CardTitle>
-        <CardDescription>
-          <a
-            href={draft.url}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="font-mono text-xs underline underline-offset-4"
-          >
-            {draft.url}
-          </a>
-        </CardDescription>
-        <CardDescription>
-          Edit anything that does not fit your voice. The meters follow what search
-          engines actually display — they advise, they never block a save.
-        </CardDescription>
+      <CardHeader className="gap-2">
+        <p className="eyebrow">Analysed page</p>
+        <a
+          href={draft.url}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="font-mono text-xs break-all underline underline-offset-4"
+        >
+          {draft.url}
+        </a>
       </CardHeader>
 
       <form action={formAction}>
         <input type="hidden" name="url" value={draft.url} />
 
-        <CardContent className="grid gap-6">
-          <div className="grid gap-2">
-            <Label htmlFor="description">What this page offers</Label>
-            <Textarea
-              id="description"
-              name="description"
-              rows={3}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="target-audience">Target audience</Label>
-            <Textarea
-              id="target-audience"
-              name="targetAudience"
-              rows={3}
-              value={targetAudience}
-              onChange={(event) => setTargetAudience(event.target.value)}
-            />
-          </div>
+        <CardContent className="grid gap-7">
+          {/* The payoff first: the limits only mean something once you see the cut. */}
+          <SerpPreview url={draft.url} title={seoTitle} description={seoDescription} />
 
           <div className="grid gap-2">
             <Label htmlFor="seo-title">SEO title</Label>
@@ -116,28 +85,56 @@ export function CampaignDraftEditor({ draft }: CampaignDraftEditorProps) {
               range={SEO_DESCRIPTION_RANGE}
             />
           </div>
+
+          {/* Not published anywhere - these two are what the ad writer reads. */}
+          <div className="border-border grid gap-7 border-t pt-7">
+            <p className="eyebrow">Brief · feeds the ad writer</p>
+
+            <div className="grid gap-2">
+              <Label htmlFor="description">What this page offers</Label>
+              <Textarea
+                id="description"
+                name="description"
+                rows={3}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="target-audience">Target audience</Label>
+              <Textarea
+                id="target-audience"
+                name="targetAudience"
+                rows={3}
+                value={targetAudience}
+                onChange={(event) => setTargetAudience(event.target.value)}
+              />
+            </div>
+          </div>
         </CardContent>
 
-        <CardFooter className="mt-6 flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <CardFooter className="mt-7 flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SubmitButton pendingLabel="Saving…">Save campaign</SubmitButton>
 
           <div role="status" aria-live="polite" className="empty:hidden">
             {error ? (
-              <p className="flex items-start gap-2 text-sm text-destructive">
+              <p className="text-destructive flex items-start gap-2 text-sm">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {error}
               </p>
             ) : null}
 
             {saved ? (
-              <p className="flex items-center gap-2 text-sm text-valid">
+              <p className="text-valid flex items-center gap-2 text-sm">
                 <Check className="size-4 shrink-0" aria-hidden="true" />
-                Campaign saved.{' '}
+                Saved.
                 <Link
                   href={`/campaigns/${saved.id}`}
-                  className="font-medium underline underline-offset-4"
+                  className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
                 >
                   Open it
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
               </p>
             ) : null}

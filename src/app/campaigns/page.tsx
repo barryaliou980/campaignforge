@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { Section } from '@/components/shared/section';
 import { CampaignList } from '@/features/campaigns/components/campaign-list';
 import { db } from '@/lib/db';
 
 export const metadata: Metadata = {
-  title: 'Campaigns — CampaignForge',
+  title: 'Campaigns - CampaignForge',
   description: 'Every SEO draft you saved, newest first.',
 };
 
@@ -20,22 +22,30 @@ export default async function CampaignsPage() {
       seoTitle: true,
       seoDescription: true,
       createdAt: true,
-      _count: { select: { utmLinks: true } },
+      _count: { select: { utmLinks: true, adVariants: true } },
     },
   });
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-20">
-      <header className="mb-10 grid gap-3">
-        <h1>Campaigns</h1>
-        <p className="text-muted-foreground">
-          {campaigns.length === 0
-            ? 'Saved drafts land here, newest first.'
-            : `${campaigns.length} saved ${campaigns.length === 1 ? 'draft' : 'drafts'}, newest first.`}
+    <PageShell>
+      <PageHeader eyebrow="Saved work" title={<h1 className="uppercase">Campaigns</h1>}>
+        <p className="text-muted-foreground max-w-prose">
+          Every draft you saved, newest first. Open one to edit its copy, build tracking
+          links, or write ad variants from it.
         </p>
-      </header>
+      </PageHeader>
 
-      <CampaignList campaigns={campaigns} />
-    </main>
+      <Section
+        label="Index"
+        id="campaign-index-heading"
+        meta={
+          campaigns.length === 0
+            ? 'empty'
+            : `${campaigns.length} ${campaigns.length === 1 ? 'entry' : 'entries'}`
+        }
+      >
+        <CampaignList campaigns={campaigns} />
+      </Section>
+    </PageShell>
   );
 }

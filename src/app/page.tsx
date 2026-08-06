@@ -1,18 +1,21 @@
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { SeoGeneratorPanel } from '@/features/seo-generator/components/seo-generator-panel';
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-20">
-      <header className="mb-10 grid gap-3">
-        <h1>From a page URL to campaign assets</h1>
-        <p className="text-muted-foreground">
-          Give it the page you want to promote. It reads the page, tells you what it
-          offers and who it speaks to, then writes SEO copy sized for what search
-          engines actually show.
+    <PageShell>
+      <PageHeader
+        eyebrow="Step 01 · Analyse"
+        title={<h1 className="uppercase">Campaign copy, measured to fit</h1>}
+      >
+        <p className="text-muted-foreground max-w-prose text-base sm:text-lg">
+          Paste the page you want to promote. CampaignForge reads it, then writes an SEO
+          title and meta description against the length search engines actually show -
+          and you can see where the cut falls before you save.
         </p>
-      </header>
+      </PageHeader>
 
       <SeoGeneratorPanel />
-    </main>
+    </PageShell>
   );
 }

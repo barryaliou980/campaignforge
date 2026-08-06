@@ -14,17 +14,17 @@ export function SiteHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="border-b bg-background/80 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-6 px-4 py-4 sm:px-6">
+    <header className="bg-background/85 sticky top-0 z-20 backdrop-blur">
+      <div className="mx-auto flex w-full max-w-[54rem] items-center justify-between gap-6 px-5 sm:px-8">
         <Link
           href="/"
-          className="font-display flex min-h-[44px] items-center text-sm font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md"
+          className="display-narrow flex min-h-[52px] items-center text-base leading-none font-extrabold uppercase focus-visible:outline-none"
         >
           CampaignForge
         </Link>
 
         <nav aria-label="Main">
-          <ul className="flex items-center gap-2">
+          <ul className="flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive =
                 item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
@@ -35,8 +35,11 @@ export function SiteHeader() {
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'flex min-h-[44px] items-center px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md',
-                      isActive ? 'text-foreground bg-muted/60' : 'text-muted-foreground hover:text-foreground hover:bg-muted/30',
+                      'eyebrow relative flex min-h-[52px] items-center px-2.5 transition-colors',
+                      'after:absolute after:inset-x-2.5 after:bottom-3 after:h-0.5 after:transition-colors',
+                      isActive
+                        ? 'text-foreground after:bg-foreground'
+                        : 'hover:text-foreground after:bg-transparent',
                     )}
                   >
                     {item.label}
@@ -47,6 +50,9 @@ export function SiteHeader() {
           </ul>
         </nav>
       </div>
+
+      {/* The scale the whole product is built on, drawn along its own edge. */}
+      <div className="tick-rule border-border h-2 w-full border-b" aria-hidden="true" />
     </header>
   );
 }

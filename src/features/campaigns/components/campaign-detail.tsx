@@ -1,6 +1,9 @@
 import Link from 'next/link';
-import { ExternalLink, Megaphone } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 
+import { BackLink } from '@/components/shared/back-link';
+import { PageHeader } from '@/components/shared/page-shell';
+import { Section } from '@/components/shared/section';
 import { deriveUtmCampaignSlug } from '@/domain/page-analysis';
 import { UtmLinkForm } from '@/features/utm-builder/components/utm-link-form';
 import { UtmLinkList } from '@/features/utm-builder/components/utm-link-list';
@@ -45,70 +48,76 @@ export function CampaignDetail({ campaign }: CampaignDetailProps) {
     campaign.updatedAt.getTime() - campaign.createdAt.getTime() > EDIT_THRESHOLD_MS;
 
   return (
-    <div className="grid gap-10">
-      <header className="grid gap-3">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+    <>
+      <PageHeader
+        eyebrow="Step 02 · Campaign"
+        back={<BackLink href="/campaigns">All campaigns</BackLink>}
+        title={<h1 className="text-3xl sm:text-[2.5rem]">{campaign.seoTitle}</h1>}
+      >
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <a
             href={campaign.url}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex items-center gap-1 font-mono text-xs underline underline-offset-4"
+            className="inline-flex items-center gap-1.5 font-mono text-xs break-all underline underline-offset-4"
           >
             {campaign.url}
-            <ExternalLink className="size-3" aria-hidden="true" />
+            <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
           </a>
-          <span aria-hidden="true">·</span>
-          <time dateTime={campaign.createdAt.toISOString()} className="text-xs">
-            saved {formatDate.format(campaign.createdAt)}
-          </time>
-          {wasEdited ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <time dateTime={campaign.updatedAt.toISOString()} className="text-xs">
-                edited {formatDate.format(campaign.updatedAt)}
-              </time>
-            </>
-          ) : null}
+          <span className="eyebrow">
+            <time dateTime={campaign.createdAt.toISOString()}>
+              saved {formatDate.format(campaign.createdAt)}
+            </time>
+            {wasEdited ? (
+              <>
+                <span aria-hidden="true"> · </span>
+                <time dateTime={campaign.updatedAt.toISOString()}>
+                  edited {formatDate.format(campaign.updatedAt)}
+                </time>
+              </>
+            ) : null}
+          </span>
         </p>
-        <h1>{campaign.seoTitle}</h1>
-      </header>
+      </PageHeader>
 
-      <section aria-labelledby="campaign-copy-heading" className="grid gap-4">
-        <h2 id="campaign-copy-heading" className="text-lg">
-          Campaign copy
-        </h2>
+      <div className="grid gap-10 sm:gap-14">
+        <Section label="Campaign copy" id="campaign-copy-heading">
+          <CampaignEditForm campaign={campaign} />
 
-        <CampaignEditForm campaign={campaign} />
+          {/* The next stage of the pipeline, stated as a step rather than a link. */}
+          <Link
+            href={`/campaigns/${campaign.id}/ads`}
+            className="border-border hover:bg-card group flex items-center justify-between gap-4 border p-4 transition-colors sm:p-5"
+          >
+            <span className="grid gap-1">
+              <span className="eyebrow">Step 03 · Ads</span>
+              <span className="font-semibold">Write ad variants from this campaign</span>
+            </span>
+            <ArrowRight
+              className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </Link>
+        </Section>
 
-        <Link
-          href={`/campaigns/${campaign.id}/ads`}
-          className="inline-flex items-center gap-2 justify-self-start text-sm font-medium text-primary underline underline-offset-4"
+        <Section
+          label="Tracking links"
+          id="utm-links-heading"
+          meta={
+            campaign.utmLinks.length === 0
+              ? 'none'
+              : `${campaign.utmLinks.length} ${campaign.utmLinks.length === 1 ? 'link' : 'links'}`
+          }
         >
-          <Megaphone className="size-4" aria-hidden="true" />
-          Write ad variants from this campaign
-        </Link>
-      </section>
+          <UtmLinkForm
+            campaignId={campaign.id}
+            defaultBaseUrl={campaign.url}
+            defaultUtmCampaign={deriveUtmCampaignSlug(campaign.url)}
+          />
 
-      <section aria-labelledby="utm-links-heading" className="grid gap-4">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 id="utm-links-heading" className="text-lg">
-            Tracking links
-          </h2>
-          {campaign.utmLinks.length > 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {campaign.utmLinks.length} {campaign.utmLinks.length === 1 ? 'link' : 'links'}
-            </p>
-          ) : null}
-        </div>
-
-        <UtmLinkForm
-          campaignId={campaign.id}
-          defaultBaseUrl={campaign.url}
-          defaultUtmCampaign={deriveUtmCampaignSlug(campaign.url)}
-        />
-
-        <UtmLinkList links={campaign.utmLinks} campaignId={campaign.id} />
-      </section>
-    </div>
+          <UtmLinkList links={campaign.utmLinks} campaignId={campaign.id} />
+        </Section>
+      </div>
+    </>
   );
 }

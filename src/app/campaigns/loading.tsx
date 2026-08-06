@@ -1,23 +1,29 @@
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { Section } from '@/components/shared/section';
+
 export default function CampaignsLoading() {
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-20">
-      <header className="mb-10 grid gap-3">
-        <h1>Campaigns</h1>
-        <p className="text-muted-foreground" role="status" aria-live="polite">
+    <PageShell>
+      <PageHeader eyebrow="Saved work" title={<h1 className="uppercase">Campaigns</h1>}>
+        <p className="text-muted-foreground max-w-prose" role="status" aria-live="polite">
           Loading your saved drafts…
         </p>
-      </header>
+      </PageHeader>
 
-      <div className="grid gap-4" aria-hidden="true">
-        {[0, 1, 2].map((index) => (
-          <div key={index} className="grid gap-3 rounded-xl border bg-card p-6">
-            <div className="h-3 w-32 animate-pulse rounded bg-muted" />
-            <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
-            <div className="h-3 w-full animate-pulse rounded bg-muted" />
-            <div className="h-3 w-5/6 animate-pulse rounded bg-muted" />
-          </div>
-        ))}
-      </div>
-    </main>
+      <Section label="Index" id="campaign-index-heading" meta="loading">
+        <ul className="border-border border-t" aria-hidden="true">
+          {[0, 1, 2].map((index) => (
+            <li
+              key={index}
+              className="border-border grid animate-pulse gap-2.5 border-b px-3 py-5 sm:px-4"
+            >
+              <div className="bg-muted h-2.5 w-32 rounded-full" />
+              <div className="bg-muted h-4 w-3/4 rounded-full" />
+              <div className="bg-muted/60 h-3 w-full rounded-full" />
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </PageShell>
   );
 }

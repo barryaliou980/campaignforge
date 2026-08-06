@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 
+import { BackLink } from '@/components/shared/back-link';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { Section } from '@/components/shared/section';
 import { isAdPlatform } from '@/domain/ad-copy';
 import { AdGeneratorPanel } from '@/features/ad-generator/components/ad-generator-panel';
 import { SavedAdVariantList } from '@/features/ad-generator/components/saved-ad-variant-list';
@@ -22,11 +23,11 @@ export async function generateMetadata({
   });
 
   if (!campaign) {
-    return { title: 'Campaign not found — CampaignForge' };
+    return { title: 'Campaign not found - CampaignForge' };
   }
 
   return {
-    title: `Ads for ${campaign.seoTitle} — CampaignForge`,
+    title: `Ads for ${campaign.seoTitle} - CampaignForge`,
     description: 'Generate Google Ads and Meta ad variants that fit the character limits.',
   };
 }
@@ -38,6 +39,7 @@ export default async function CampaignAdsPage({ params }: PageProps<'/campaigns/
     where: { id },
     select: {
       id: true,
+      url: true,
       seoTitle: true,
       adVariants: {
         orderBy: { createdAt: 'desc' },
@@ -64,34 +66,37 @@ export default async function CampaignAdsPage({ params }: PageProps<'/campaigns/
   );
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-20">
-      <Link
-        href={`/campaigns/${campaign.id}`}
-        className="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    <PageShell>
+      <PageHeader
+        eyebrow="Step 03 · Ads"
+        back={<BackLink href={`/campaigns/${campaign.id}`}>Back to campaign</BackLink>}
+        title={<h1 className="uppercase">Ad variants</h1>}
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Back to campaign
-      </Link>
-
-      <header className="mb-10 grid gap-3">
-        <h1>Ad variants</h1>
-        <p className="text-muted-foreground">
-          Written from this campaign&apos;s own description and audience, sized for the platform
-          you pick: {campaign.seoTitle}
+        <p className="text-muted-foreground max-w-prose">
+          Written from this campaign&apos;s own brief and cut to the platform you pick.
+          Anything over a platform&apos;s limit is discarded before it reaches you.
         </p>
-      </header>
+        <p className="eyebrow">
+          <span className="text-muted-foreground">From </span>
+          <span className="text-foreground normal-case">{campaign.seoTitle}</span>
+        </p>
+      </PageHeader>
 
-      <div className="grid gap-10">
-        <AdGeneratorPanel campaignId={campaign.id} />
+      <div className="grid gap-10 sm:gap-14">
+        <AdGeneratorPanel campaignId={campaign.id} campaignUrl={campaign.url} />
 
-        <section aria-labelledby="kept-variants-heading" className="grid gap-4">
-          <h2 id="kept-variants-heading" className="text-lg">
-            Kept variants
-          </h2>
-
+        <Section
+          label="Kept variants"
+          id="kept-variants-heading"
+          meta={
+            variants.length === 0
+              ? 'none'
+              : `${variants.length} ${variants.length === 1 ? 'variant' : 'variants'}`
+          }
+        >
           <SavedAdVariantList variants={variants} campaignId={campaign.id} />
-        </section>
+        </Section>
       </div>
-    </main>
+    </PageShell>
   );
 }

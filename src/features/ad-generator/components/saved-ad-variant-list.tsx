@@ -1,9 +1,10 @@
 'use client';
 
 import { useActionState } from 'react';
-import { Megaphone, Trash2, TriangleAlert } from 'lucide-react';
+import { Trash2, TriangleAlert } from 'lucide-react';
 
 import { CopyButton } from '@/components/shared/copy-button';
+import { EmptyState } from '@/components/shared/empty-state';
 import { Button } from '@/components/ui/button';
 import { AD_PLATFORMS, AD_PLATFORM_VALUES } from '@/domain/ad-copy';
 
@@ -26,17 +27,17 @@ function SavedAdVariantRow({ variant, campaignId }: SavedAdVariantRowProps) {
   const copyValue = `${variant.headline}\n${variant.description}\n${variant.cta}`;
 
   return (
-    <li className="grid gap-3 rounded-lg border bg-card p-4 text-sm">
-      <div className="grid gap-1">
-        <p className="font-medium">{variant.headline}</p>
-        <p className="text-muted-foreground">{variant.description}</p>
-        <p className="text-xs font-medium uppercase tracking-wide">{variant.cta}</p>
+    <li className="border-border grid gap-3 border-b px-3 py-5 sm:px-4">
+      <div className="grid gap-1.5">
+        <p className="text-base leading-snug font-semibold">{variant.headline}</p>
+        <p className="text-muted-foreground max-w-prose text-sm">{variant.description}</p>
+        <p className="eyebrow text-foreground pt-1">{variant.cta} →</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <CopyButton value={copyValue} label={`the "${variant.headline}" ad variant`} />
 
-        {/* No confirm() — a native modal blocks the page and every event after it. */}
+        {/* No confirm() - a native modal blocks the page and every event after it. */}
         <form action={formAction}>
           <input type="hidden" name="id" value={variant.id} />
           <input type="hidden" name="campaignId" value={campaignId} />
@@ -50,7 +51,7 @@ function SavedAdVariantRow({ variant, campaignId }: SavedAdVariantRowProps) {
 
       <div role="status" aria-live="polite" className="empty:hidden">
         {error ? (
-          <p className="flex items-start gap-2 text-xs text-destructive">
+          <p className="text-destructive flex items-start gap-2 text-xs">
             <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
             {error}
           </p>
@@ -68,18 +69,15 @@ interface SavedAdVariantListProps {
 export function SavedAdVariantList({ variants, campaignId }: SavedAdVariantListProps) {
   if (variants.length === 0) {
     return (
-      <div className="grid justify-items-center gap-2 rounded-lg border border-dashed p-8 text-center">
-        <Megaphone className="size-5 text-muted-foreground" aria-hidden="true" />
-        <p className="text-sm font-medium">No variants kept yet</p>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          Keep a variant above and it will be listed here, ready to copy.
-        </p>
-      </div>
+      <EmptyState label="No variants kept" title="Nothing filed yet">
+        Keep a draft above and it lands here, grouped by platform and ready to copy into
+        the ad manager.
+      </EmptyState>
     );
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       {AD_PLATFORM_VALUES.map((platform) => {
         const forPlatform = variants.filter((variant) => variant.platform === platform);
 
@@ -89,12 +87,14 @@ export function SavedAdVariantList({ variants, campaignId }: SavedAdVariantListP
 
         return (
           <section key={platform} className="grid gap-3">
-            <h3 className="text-sm font-medium text-muted-foreground">
-              {AD_PLATFORMS[platform].label} — {forPlatform.length}{' '}
-              {forPlatform.length === 1 ? 'variant' : 'variants'}
+            <h3 className="eyebrow border-border flex items-baseline justify-between gap-4 border-b pb-2">
+              <span className="text-foreground">{AD_PLATFORMS[platform].label}</span>
+              <span className="tabular-nums">
+                {forPlatform.length} {forPlatform.length === 1 ? 'variant' : 'variants'}
+              </span>
             </h3>
 
-            <ul className="grid gap-3">
+            <ul>
               {forPlatform.map((variant) => (
                 <SavedAdVariantRow key={variant.id} variant={variant} campaignId={campaignId} />
               ))}

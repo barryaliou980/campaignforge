@@ -5,14 +5,7 @@ import { Check, TriangleAlert } from 'lucide-react';
 
 import { CopyButton } from '@/components/shared/copy-button';
 import { SubmitButton } from '@/components/shared/submit-button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { type BaseUrlError, buildUtmUrl, normalizeBaseUrl, slugifyUtmValue } from '@/domain/utm';
@@ -68,12 +61,12 @@ function UtmFormField({
         aria-describedby={describedBy}
       />
       {showNote ? (
-        <p id={noteId} className="text-xs text-muted-foreground">
-          Stored as <span className="font-mono">{normalized}</span>
+        <p id={noteId} className="text-muted-foreground font-mono text-xs">
+          stored as {normalized}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-xs text-destructive">
+        <p id={errorId} className="text-destructive text-xs">
           {error}
         </p>
       ) : null}
@@ -139,14 +132,19 @@ export function UtmLinkForm({
 
   const previewHint = base.ok ? null : BASE_URL_HINT[base.reason];
 
+  // Splitting on the first `?` lets the tags stand out from the page they tag.
+  const queryStart = preview === null ? -1 : preview.indexOf('?');
+  const previewBase = preview === null ? null : queryStart === -1 ? preview : preview.slice(0, queryStart);
+  const previewQuery = preview === null || queryStart === -1 ? null : preview.slice(queryStart + 1);
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Build a tracking link</CardTitle>
-        <CardDescription>
+      <CardHeader className="gap-2">
+        <h3>Build a tracking link</h3>
+        <p className="text-muted-foreground text-sm">
           Values are lowercased and hyphenated so your analytics tool groups them as one
           source instead of several.
-        </CardDescription>
+        </p>
       </CardHeader>
 
       <form action={formAction}>
@@ -198,18 +196,21 @@ export function UtmLinkForm({
             normalized={campaignSlug}
           />
 
-          <div className="grid gap-2 rounded-lg border bg-muted/40 p-4">
-            <p className="text-xs font-medium text-muted-foreground">Preview</p>
+          <div className="border-border bg-secondary grid justify-items-start gap-3 border p-4">
+            <p className="eyebrow">The link you will share</p>
 
-            {preview ? (
+            {previewBase ? (
               <>
-                <p className="break-all font-mono text-xs">{preview}</p>
-                <div>
-                  <CopyButton value={preview} label="the previewed tracking link" />
-                </div>
+                <p className="font-mono text-xs leading-relaxed break-all">
+                  <span className="text-muted-foreground">{previewBase}</span>
+                  {previewQuery ? (
+                    <span className="text-foreground font-medium">?{previewQuery}</span>
+                  ) : null}
+                </p>
+                <CopyButton value={preview ?? ''} label="the previewed tracking link" />
               </>
             ) : (
-              <p className="text-xs text-muted-foreground">{previewHint}</p>
+              <p className="text-muted-foreground text-xs">{previewHint}</p>
             )}
           </div>
         </CardContent>
@@ -219,14 +220,14 @@ export function UtmLinkForm({
 
           <div role="status" aria-live="polite" className="empty:hidden">
             {error ? (
-              <p className="flex items-start gap-2 text-sm text-destructive">
+              <p className="text-destructive flex items-start gap-2 text-sm">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {error}
               </p>
             ) : null}
 
             {created ? (
-              <p className="flex items-center gap-2 text-sm text-valid">
+              <p className="text-valid flex items-center gap-2 text-sm">
                 <Check className="size-4 shrink-0" aria-hidden="true" />
                 Tracking link added.
               </p>
