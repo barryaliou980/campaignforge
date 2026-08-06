@@ -85,68 +85,52 @@ export function CharacterMeter({ id, value, range, className }: CharacterMeterPr
       </span>
 
       <div aria-hidden="true" className="grid gap-1">
-        <div className="bg-meter-rail relative h-1.5 w-full rounded-full">
-          {/* Comfortable band: long enough to say something, short enough to survive the cut. */}
+        <div className="bg-muted relative h-2 w-full overflow-hidden rounded-full border border-border/40">
+          {/* Target range band */}
           <span
-            className="bg-meter-band absolute inset-y-0"
+            className="bg-primary/10 absolute inset-y-0"
             style={{ left: at(range.min), right: `calc(100% - ${at(nearFrom)})` }}
           />
 
-          {/* Everything past the limit is out of bounds, drawn as such. */}
-          <span
-            className="absolute inset-y-0 right-0 rounded-r-full opacity-70"
-            style={{
-              left: at(range.max),
-              backgroundImage:
-                'repeating-linear-gradient(45deg, transparent 0 2px, var(--color-border) 2px 3px)',
-            }}
-          />
-
+          {/* Progress bar */}
           <span
             className={cn(
-              'absolute inset-y-0 left-0 rounded-full transition-[width] duration-150',
+              'absolute inset-y-0 left-0 rounded-full transition-all duration-200',
               VERDICT_FILL[verdict],
             )}
             style={{ width: at(count) }}
           />
 
+          {/* Min & Max marker ticks */}
           <span
-            className="bg-border absolute -top-1 bottom-0 w-px"
+            className="bg-muted-foreground/40 absolute top-0 bottom-0 w-px"
             style={{ left: at(range.min) }}
           />
           <span
-            className="bg-foreground absolute -top-1 -bottom-1 w-px"
+            className="bg-foreground/60 absolute top-0 bottom-0 w-px"
             style={{ left: at(range.max) }}
           />
-        </div>
-
-        {/* The two numbers that actually matter, parked under their own ticks. */}
-        <div className="relative h-3">
-          <span
-            className="text-muted-foreground absolute -translate-x-1/2 font-mono text-[0.625rem] leading-none tabular-nums"
-            style={{ left: at(range.min) }}
-          >
-            {range.min}
-          </span>
-          <span
-            className="text-foreground absolute -translate-x-1/2 font-mono text-[0.625rem] leading-none font-medium tabular-nums"
-            style={{ left: at(range.max) }}
-          >
-            {range.max}
-          </span>
         </div>
       </div>
 
-      <p
+      <div
         aria-hidden="true"
         className={cn(
-          'flex items-baseline justify-between gap-3 font-mono text-[0.6875rem] leading-none tracking-[0.06em]',
+          'flex items-center justify-between gap-2 text-xs font-mono tracking-tight',
           VERDICT_TEXT[verdict],
         )}
       >
-        <span className="uppercase">{noteFor(verdict, count, range)}</span>
-        <span className="font-medium tabular-nums">{count}</span>
-      </p>
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          <span className="uppercase">{noteFor(verdict, count, range)}</span>
+          <span className="text-muted-foreground/60">·</span>
+          <span className="text-muted-foreground font-normal">
+            {range.min}–{range.max} max
+          </span>
+        </span>
+        <span className="font-semibold tabular-nums">
+          {count} <span className="text-muted-foreground/70 font-normal">/ {range.max}</span>
+        </span>
+      </div>
     </div>
   );
 }

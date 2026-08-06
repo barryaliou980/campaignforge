@@ -50,22 +50,24 @@ export function AdVariantDraftCard({
   const ctaId = `variant-${index}-cta`;
 
   return (
-    <Card>
-      <CardHeader>
-        {/* These variants differ only by their number, so the number is the name. */}
-        <p className="eyebrow">
-          <span className="text-foreground">
+    <Card className="border border-border shadow-xs">
+      <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-border/60 pb-4">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex size-7 items-center justify-center rounded-full bg-primary/10 font-mono text-xs font-bold text-primary">
             {String(index + 1).padStart(2, '0')}
-          </span>{' '}
-          · {spec.label}
-        </p>
+          </span>
+          <span className="font-semibold text-sm">Variant {index + 1}</span>
+        </div>
+        <span className="inline-flex items-center rounded-md bg-secondary px-2.5 py-1 font-mono text-xs font-medium text-secondary-foreground">
+          {spec.label}
+        </span>
       </CardHeader>
 
       <form action={formAction}>
         <input type="hidden" name="campaignId" value={campaignId} />
         <input type="hidden" name="platform" value={platform} />
 
-        <CardContent className="grid gap-6">
+        <CardContent className="grid gap-6 pt-6">
           <AdPreview
             platform={platform}
             url={campaignUrl}
@@ -74,8 +76,10 @@ export function AdVariantDraftCard({
             cta={cta}
           />
 
-          <div className="grid gap-2">
-            <Label htmlFor={headlineId}>Headline</Label>
+          <div className="grid gap-2.5">
+            <Label htmlFor={headlineId} className="text-sm font-semibold">
+              Headline
+            </Label>
             <Input
               id={headlineId}
               name="headline"
@@ -86,8 +90,10 @@ export function AdVariantDraftCard({
             <CharacterMeter id={`${headlineId}-meter`} value={headline} range={spec.headline} />
           </div>
 
-          <div className="grid gap-2">
-            <Label htmlFor={descriptionId}>Description</Label>
+          <div className="grid gap-2.5">
+            <Label htmlFor={descriptionId} className="text-sm font-semibold">
+              Description
+            </Label>
             <Textarea
               id={descriptionId}
               name="description"
@@ -103,8 +109,10 @@ export function AdVariantDraftCard({
             />
           </div>
 
-          <div className="grid gap-2">
-            <Label htmlFor={ctaId}>Call to action</Label>
+          <div className="grid gap-2.5">
+            <Label htmlFor={ctaId} className="text-sm font-semibold">
+              Call to action (CTA)
+            </Label>
             <Input
               id={ctaId}
               name="cta"
@@ -116,9 +124,13 @@ export function AdVariantDraftCard({
           </div>
         </CardContent>
 
-        <CardFooter className="mt-6 flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <SubmitButton pendingLabel="Keeping…" variant={saved ? 'outline' : 'default'}>
-            {saved ? 'Keep again' : 'Keep this variant'}
+        <CardFooter className="mt-4 flex-col items-stretch gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <SubmitButton
+            pendingLabel="Saving variant…"
+            variant={saved ? 'outline' : 'default'}
+            className="min-h-[44px]"
+          >
+            {saved ? 'Saved (Save again)' : 'Keep this variant'}
           </SubmitButton>
 
           <div role="status" aria-live="polite" className="empty:hidden">
@@ -130,9 +142,9 @@ export function AdVariantDraftCard({
             ) : null}
 
             {saved ? (
-              <p className="text-valid flex items-center gap-2 text-sm">
+              <p className="text-valid flex items-center gap-2 text-sm font-medium">
                 <Check className="size-4 shrink-0" aria-hidden="true" />
-                Kept - it is in the list below.
+                Variant saved — listed below.
               </p>
             ) : null}
           </div>
