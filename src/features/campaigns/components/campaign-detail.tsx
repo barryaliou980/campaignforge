@@ -1,4 +1,5 @@
-import { ExternalLink } from 'lucide-react';
+import Link from 'next/link';
+import { ExternalLink, Megaphone } from 'lucide-react';
 
 import { deriveUtmCampaignSlug } from '@/domain/page-analysis';
 import { UtmLinkForm } from '@/features/utm-builder/components/utm-link-form';
@@ -78,6 +79,14 @@ export function CampaignDetail({ campaign }: CampaignDetailProps) {
         </h2>
 
         <CampaignEditForm campaign={campaign} />
+
+        <Link
+          href={`/campaigns/${campaign.id}/ads`}
+          className="inline-flex items-center gap-2 justify-self-start text-sm font-medium text-primary underline underline-offset-4"
+        >
+          <Megaphone className="size-4" aria-hidden="true" />
+          Write ad variants from this campaign
+        </Link>
       </section>
 
       <section aria-labelledby="utm-links-heading" className="grid gap-4">
