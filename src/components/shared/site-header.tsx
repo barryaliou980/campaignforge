@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { AboutDialog } from '@/components/shared/about-dialog';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
@@ -47,6 +48,10 @@ export function SiteHeader() {
                 </li>
               );
             })}
+
+            <li>
+              <AboutDialog />
+            </li>
           </ul>
         </nav>
       </div>
