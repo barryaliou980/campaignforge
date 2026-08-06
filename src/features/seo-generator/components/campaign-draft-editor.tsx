@@ -21,18 +21,20 @@ import { SEO_DESCRIPTION_RANGE, SEO_TITLE_RANGE } from '@/domain/seo';
 import { saveCampaign } from '@/features/campaigns/actions';
 import { initialSaveCampaignState } from '@/features/campaigns/state';
 
-import type { SeoDraft } from '../state';
+import type { CampaignAnalysisDraft } from '../state';
 
-interface SeoDraftEditorProps {
-  draft: SeoDraft;
+interface CampaignDraftEditorProps {
+  draft: CampaignAnalysisDraft;
 }
 
 /**
- * Editable view of a generated draft, plus the save step. Mount it with
- * `key={draft.generatedAt}` so a fresh generation replaces the local edits
+ * Editable view of an analysis, plus the save step. Mount it with
+ * `key={draft.generatedAt}` so a fresh analysis replaces the local edits
  * instead of merging into them.
  */
-export function SeoDraftEditor({ draft }: SeoDraftEditorProps) {
+export function CampaignDraftEditor({ draft }: CampaignDraftEditorProps) {
+  const [description, setDescription] = useState(draft.description);
+  const [targetAudience, setTargetAudience] = useState(draft.targetAudience);
   const [seoTitle, setSeoTitle] = useState(draft.seoTitle);
   const [seoDescription, setSeoDescription] = useState(draft.seoDescription);
   const [state, formAction] = useActionState(saveCampaign, initialSaveCampaignState);
@@ -43,7 +45,17 @@ export function SeoDraftEditor({ draft }: SeoDraftEditorProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Draft for “{draft.keyword}”</CardTitle>
+        <CardTitle className="text-base leading-snug">Analysis of this page</CardTitle>
+        <CardDescription>
+          <a
+            href={draft.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="font-mono text-xs underline underline-offset-4"
+          >
+            {draft.url}
+          </a>
+        </CardDescription>
         <CardDescription>
           Edit anything that does not fit your voice. The meters follow what search
           engines actually display — they advise, they never block a save.
@@ -51,9 +63,31 @@ export function SeoDraftEditor({ draft }: SeoDraftEditorProps) {
       </CardHeader>
 
       <form action={formAction}>
-        <input type="hidden" name="keyword" value={draft.keyword} />
+        <input type="hidden" name="url" value={draft.url} />
 
         <CardContent className="grid gap-6">
+          <div className="grid gap-2">
+            <Label htmlFor="description">What this page offers</Label>
+            <Textarea
+              id="description"
+              name="description"
+              rows={3}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="target-audience">Target audience</Label>
+            <Textarea
+              id="target-audience"
+              name="targetAudience"
+              rows={3}
+              value={targetAudience}
+              onChange={(event) => setTargetAudience(event.target.value)}
+            />
+          </div>
+
           <div className="grid gap-2">
             <Label htmlFor="seo-title">SEO title</Label>
             <Input
@@ -99,8 +133,11 @@ export function SeoDraftEditor({ draft }: SeoDraftEditorProps) {
               <p className="flex items-center gap-2 text-sm text-valid">
                 <Check className="size-4 shrink-0" aria-hidden="true" />
                 Campaign saved.{' '}
-                <Link href="/campaigns" className="font-medium underline underline-offset-4">
-                  View all campaigns
+                <Link
+                  href={`/campaigns/${saved.id}`}
+                  className="font-medium underline underline-offset-4"
+                >
+                  Open it
                 </Link>
               </p>
             ) : null}

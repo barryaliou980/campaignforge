@@ -22,9 +22,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CampaignForge — from keyword to campaign assets",
+  title: "CampaignForge — from a page URL to campaign assets",
   description:
-    "Turn a keyword into an SEO title, a meta description, and tracked UTM links you can copy in one click.",
+    "Analyse any page into an SEO title, a meta description, and tracked UTM links you can copy in one click.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
