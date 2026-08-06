@@ -1,9 +1,10 @@
 'use client';
 
 import { useActionState } from 'react';
-import { Link2, Trash2, TriangleAlert } from 'lucide-react';
+import { Trash2, TriangleAlert } from 'lucide-react';
 
 import { CopyButton } from '@/components/shared/copy-button';
+import { EmptyState } from '@/components/shared/empty-state';
 import { Button } from '@/components/ui/button';
 
 import { deleteUtmLink } from '../actions';
@@ -23,17 +24,29 @@ function UtmLinkRow({ link, campaignId }: UtmLinkRowProps) {
   const error = state.ok ? null : state.error;
   const description = `${link.utmSource} · ${link.utmMedium} · ${link.utmCampaign}`;
 
+  const tags = [
+    { label: 'source', value: link.utmSource },
+    { label: 'medium', value: link.utmMedium },
+    { label: 'campaign', value: link.utmCampaign },
+  ];
+
   return (
-    <li className="grid gap-3 rounded-lg border bg-card p-4 text-sm">
-      <div className="grid gap-1">
-        <p className="break-all font-mono text-xs">{link.finalUrl}</p>
-        <p className="text-xs text-muted-foreground">{description}</p>
-      </div>
+    <li className="border-border grid gap-3 border-b px-3 py-4 sm:px-4">
+      <p className="font-mono text-xs leading-relaxed break-all">{link.finalUrl}</p>
+
+      <dl className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        {tags.map((tag) => (
+          <div key={tag.label} className="flex items-baseline gap-1.5">
+            <dt className="eyebrow">{tag.label}</dt>
+            <dd className="font-mono text-xs">{tag.value}</dd>
+          </div>
+        ))}
+      </dl>
 
       <div className="flex flex-wrap items-center gap-2">
         <CopyButton value={link.finalUrl} label={`the ${description} tracking link`} />
 
-        {/* No confirm() — a native modal blocks the page and every event after it. */}
+        {/* No confirm() - a native modal blocks the page and every event after it. */}
         <form action={formAction}>
           <input type="hidden" name="id" value={link.id} />
           <input type="hidden" name="campaignId" value={campaignId} />
@@ -47,7 +60,7 @@ function UtmLinkRow({ link, campaignId }: UtmLinkRowProps) {
 
       <div role="status" aria-live="polite" className="empty:hidden">
         {error ? (
-          <p className="flex items-start gap-2 text-xs text-destructive">
+          <p className="text-destructive flex items-start gap-2 text-xs">
             <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
             {error}
           </p>
@@ -65,20 +78,15 @@ interface UtmLinkListProps {
 export function UtmLinkList({ links, campaignId }: UtmLinkListProps) {
   if (links.length === 0) {
     return (
-      <div className="grid justify-items-center gap-2.5 rounded-xl border border-dashed border-border p-8 text-center bg-card/40">
-        <div className="flex size-10 items-center justify-center rounded-full bg-muted/80 text-muted-foreground">
-          <Link2 className="size-5" aria-hidden="true" />
-        </div>
-        <p className="text-sm font-semibold">No tracking links created yet</p>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          Build your first UTM link above to generate tagged tracking URLs for Google, Facebook, Newsletter, or custom channels.
-        </p>
-      </div>
+      <EmptyState label="No tracking links" title="Nothing tagged yet">
+        Fill the builder above and add your first link. Each one is stored with the
+        campaign, ready to copy into a newsletter, a post, or an ad.
+      </EmptyState>
     );
   }
 
   return (
-    <ul className="grid gap-3">
+    <ul className="border-border border-t">
       {links.map((link) => (
         <UtmLinkRow key={link.id} link={link} campaignId={campaignId} />
       ))}

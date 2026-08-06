@@ -3,9 +3,10 @@
 import { useActionState, useState } from 'react';
 import { Check, TriangleAlert } from 'lucide-react';
 
+import { AdPreview } from '@/components/shared/ad-preview';
 import { CharacterMeter } from '@/components/shared/character-meter';
 import { SubmitButton } from '@/components/shared/submit-button';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,6 +19,7 @@ interface AdVariantDraftCardProps {
   draft: AdVariantDraft;
   platform: AdPlatform;
   campaignId: string;
+  campaignUrl: string;
   /** Keeps every field id unique across the cards on screen. */
   index: number;
 }
@@ -31,6 +33,7 @@ export function AdVariantDraftCard({
   draft,
   platform,
   campaignId,
+  campaignUrl,
   index,
 }: AdVariantDraftCardProps) {
   const [headline, setHeadline] = useState(draft.headline);
@@ -48,11 +51,29 @@ export function AdVariantDraftCard({
 
   return (
     <Card>
+      <CardHeader>
+        {/* These variants differ only by their number, so the number is the name. */}
+        <p className="eyebrow">
+          <span className="text-foreground">
+            {String(index + 1).padStart(2, '0')}
+          </span>{' '}
+          · {spec.label}
+        </p>
+      </CardHeader>
+
       <form action={formAction}>
         <input type="hidden" name="campaignId" value={campaignId} />
         <input type="hidden" name="platform" value={platform} />
 
-        <CardContent className="grid gap-5">
+        <CardContent className="grid gap-6">
+          <AdPreview
+            platform={platform}
+            url={campaignUrl}
+            headline={headline}
+            description={description}
+            cta={cta}
+          />
+
           <div className="grid gap-2">
             <Label htmlFor={headlineId}>Headline</Label>
             <Input
@@ -95,23 +116,23 @@ export function AdVariantDraftCard({
           </div>
         </CardContent>
 
-        <CardFooter className="mt-5 flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <CardFooter className="mt-6 flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SubmitButton pendingLabel="Keeping…" variant={saved ? 'outline' : 'default'}>
             {saved ? 'Keep again' : 'Keep this variant'}
           </SubmitButton>
 
           <div role="status" aria-live="polite" className="empty:hidden">
             {error ? (
-              <p className="flex items-start gap-2 text-sm text-destructive">
+              <p className="text-destructive flex items-start gap-2 text-sm">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {error}
               </p>
             ) : null}
 
             {saved ? (
-              <p className="flex items-center gap-2 text-sm text-valid">
+              <p className="text-valid flex items-center gap-2 text-sm">
                 <Check className="size-4 shrink-0" aria-hidden="true" />
-                Kept — it is in the list below.
+                Kept - it is in the list below.
               </p>
             ) : null}
           </div>

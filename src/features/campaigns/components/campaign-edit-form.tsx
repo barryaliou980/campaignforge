@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { Check, TriangleAlert } from 'lucide-react';
 
 import { CharacterMeter } from '@/components/shared/character-meter';
+import { SerpPreview } from '@/components/shared/serp-preview';
 import { SubmitButton } from '@/components/shared/submit-button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,7 @@ import { initialUpdateCampaignState } from '../state';
 
 export interface EditableCampaign {
   id: string;
+  url: string;
   description: string;
   targetAudience: string;
   seoTitle: string;
@@ -42,28 +44,8 @@ export function CampaignEditForm({ campaign }: CampaignEditFormProps) {
       <form action={formAction}>
         <input type="hidden" name="id" value={campaign.id} />
 
-        <CardContent className="grid gap-6">
-          <div className="grid gap-2">
-            <Label htmlFor="edit-description">What this page offers</Label>
-            <Textarea
-              id="edit-description"
-              name="description"
-              rows={3}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="edit-target-audience">Target audience</Label>
-            <Textarea
-              id="edit-target-audience"
-              name="targetAudience"
-              rows={3}
-              value={targetAudience}
-              onChange={(event) => setTargetAudience(event.target.value)}
-            />
-          </div>
+        <CardContent className="grid gap-7">
+          <SerpPreview url={campaign.url} title={seoTitle} description={seoDescription} />
 
           <div className="grid gap-2">
             <Label htmlFor="edit-seo-title">SEO title</Label>
@@ -97,21 +79,47 @@ export function CampaignEditForm({ campaign }: CampaignEditFormProps) {
               range={SEO_DESCRIPTION_RANGE}
             />
           </div>
+
+          <div className="border-border grid gap-7 border-t pt-7">
+            <p className="eyebrow">Brief · feeds the ad writer</p>
+
+            <div className="grid gap-2">
+              <Label htmlFor="edit-description">What this page offers</Label>
+              <Textarea
+                id="edit-description"
+                name="description"
+                rows={3}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="edit-target-audience">Target audience</Label>
+              <Textarea
+                id="edit-target-audience"
+                name="targetAudience"
+                rows={3}
+                value={targetAudience}
+                onChange={(event) => setTargetAudience(event.target.value)}
+              />
+            </div>
+          </div>
         </CardContent>
 
-        <CardFooter className="mt-6 flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <CardFooter className="mt-7 flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SubmitButton pendingLabel="Saving…">Save changes</SubmitButton>
 
           <div role="status" aria-live="polite" className="empty:hidden">
             {error ? (
-              <p className="flex items-start gap-2 text-sm text-destructive">
+              <p className="text-destructive flex items-start gap-2 text-sm">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {error}
               </p>
             ) : null}
 
             {saved ? (
-              <p className="flex items-center gap-2 text-sm text-valid">
+              <p className="text-valid flex items-center gap-2 text-sm">
                 <Check className="size-4 shrink-0" aria-hidden="true" />
                 Changes saved.
               </p>

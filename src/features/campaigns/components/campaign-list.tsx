@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyState } from '@/components/shared/empty-state';
+import { buttonVariants } from '@/components/ui/button';
 
 export interface CampaignListItem {
   id: string;
@@ -9,13 +10,12 @@ export interface CampaignListItem {
   seoTitle: string;
   seoDescription: string;
   createdAt: Date;
-  _count: { utmLinks: number };
+  _count: { utmLinks: number; adVariants: number };
 }
 
 /** Fixed locale so the server render and the client hydration agree. */
 const formatDate = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
-  timeStyle: 'short',
   timeZone: 'UTC',
 });
 
@@ -28,72 +28,88 @@ function toHost(url: string): string {
   }
 }
 
+/** What a campaign carries, said only when it carries something. */
+function toAssetSummary(counts: CampaignListItem['_count']): string | null {
+  const parts: string[] = [];
+
+  if (counts.utmLinks > 0) {
+    parts.push(`${counts.utmLinks} ${counts.utmLinks === 1 ? 'link' : 'links'}`);
+  }
+
+  if (counts.adVariants > 0) {
+    parts.push(`${counts.adVariants} ${counts.adVariants === 1 ? 'ad' : 'ads'}`);
+  }
+
+  return parts.length === 0 ? null : parts.join(' · ');
+}
+
 interface CampaignListProps {
   campaigns: CampaignListItem[];
 }
 
+/**
+ * A ruled index rather than a stack of cards: these rows are a log of saved
+ * work, and hairlines let the eye run down the titles without a border box
+ * around every entry.
+ */
 export function CampaignList({ campaigns }: CampaignListProps) {
   if (campaigns.length === 0) {
     return (
-      <Card className="grid justify-items-center gap-3 rounded-xl border border-dashed border-border p-8 sm:p-12 text-center bg-card/50">
-        <div className="flex size-12 items-center justify-center rounded-full bg-muted/80 text-muted-foreground">
-          <Sparkles className="size-6 text-primary" aria-hidden="true" />
-        </div>
-        <CardTitle className="text-base font-semibold">No saved campaigns yet</CardTitle>
-        <p className="max-w-md text-sm text-muted-foreground">
-          Analyze a page URL on the home page, edit the AI recommendations, and save your campaign — it will appear here for UTM and Ad Copy generation.
-        </p>
-        <Link
-          href="/"
-          className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          Analyze your first page
-        </Link>
-      </Card>
+      <EmptyState
+        label="No campaigns"
+        title="Nothing saved yet"
+        action={
+          <Link href="/" className={buttonVariants({ size: 'sm' })}>
+            Analyse a page
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        }
+      >
+        Analyse a page on the Generate tab and save the draft. Saved campaigns land here,
+        newest first, ready for tracking links and ad copy.
+      </EmptyState>
     );
   }
 
   return (
-    <ul className="grid gap-4">
-      {campaigns.map((campaign) => (
-        <li key={campaign.id}>
-          {/*
-            The card is `relative` and the title link stretches over it, so the whole
-            card is clickable while screen readers still see a single link.
-          */}
-          <Card className="relative transition-all hover:border-primary/50 hover:shadow-xs focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/50">
-            <CardHeader>
-              <CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-mono text-xs font-medium text-foreground/80">{toHost(campaign.url)}</span>
-                <span aria-hidden="true">·</span>
-                <time dateTime={campaign.createdAt.toISOString()} className="text-xs">
-                  {formatDate.format(campaign.createdAt)}
-                </time>
-                {campaign._count.utmLinks > 0 ? (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
-                      {campaign._count.utmLinks}{' '}
-                      {campaign._count.utmLinks === 1 ? 'UTM link' : 'UTM links'}
-                    </span>
-                  </>
-                ) : null}
-              </CardDescription>
-              <CardTitle className="text-base leading-snug">
+    <ul className="border-border border-t">
+      {campaigns.map((campaign) => {
+        const assets = toAssetSummary(campaign._count);
+
+        return (
+          <li key={campaign.id} className="border-border border-b">
+            {/*
+              The row is `relative` and the title link stretches over it, so the
+              whole row is clickable while screen readers still see a single link.
+            */}
+            <article className="hover:bg-card focus-within:bg-card relative grid gap-1.5 px-3 py-5 transition-colors sm:px-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <p className="eyebrow">
+                  <span className="text-foreground">{toHost(campaign.url)}</span>
+                  <span aria-hidden="true"> · </span>
+                  <time dateTime={campaign.createdAt.toISOString()}>
+                    {formatDate.format(campaign.createdAt)}
+                  </time>
+                </p>
+                {assets ? <p className="eyebrow tabular-nums">{assets}</p> : null}
+              </div>
+
+              <h3 className="text-lg leading-snug">
                 <Link
                   href={`/campaigns/${campaign.id}`}
-                  className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none"
+                  className="after:absolute after:inset-0 focus-visible:outline-none"
                 >
                   {campaign.seoTitle}
                 </Link>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground line-clamp-2">{campaign.seoDescription}</p>
-            </CardContent>
-          </Card>
-        </li>
-      ))}
+              </h3>
+
+              <p className="text-muted-foreground line-clamp-2 max-w-prose text-sm">
+                {campaign.seoDescription}
+              </p>
+            </article>
+          </li>
+        );
+      })}
     </ul>
   );
 }
