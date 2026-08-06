@@ -9,6 +9,7 @@ import { UtmLinkForm } from '@/features/utm-builder/components/utm-link-form';
 import { UtmLinkList } from '@/features/utm-builder/components/utm-link-list';
 import type { CampaignUtmLink } from '@/features/utm-builder/state';
 
+import { CampaignDeleteDialog } from './campaign-delete-dialog';
 import { CampaignEditForm } from './campaign-edit-form';
 
 export type { CampaignUtmLink };
@@ -23,6 +24,7 @@ export interface CampaignDetailData {
   createdAt: Date;
   updatedAt: Date;
   utmLinks: CampaignUtmLink[];
+  adVariantCount: number;
 }
 
 /** Fixed locale and zone so the server render and the client hydration agree. */
@@ -116,6 +118,29 @@ export function CampaignDetail({ campaign }: CampaignDetailProps) {
           />
 
           <UtmLinkList links={campaign.utmLinks} campaignId={campaign.id} />
+        </Section>
+
+        {/*
+          Last on the page and behind its own label, so the destructive control
+          is somewhere you arrive deliberately rather than something you pass on
+          the way to the tracking links.
+        */}
+        <Section label="Danger zone" id="danger-zone-heading">
+          <p className="text-muted-foreground max-w-prose text-sm">
+            Deleting this campaign also removes its tracking links and its ad variants.
+            This cannot be undone.
+          </p>
+
+          {/* `Section` lays its children out on a grid, so a bare button would
+              stretch to the full column width. */}
+          <div>
+            <CampaignDeleteDialog
+              campaignId={campaign.id}
+              seoTitle={campaign.seoTitle}
+              utmLinkCount={campaign.utmLinks.length}
+              adVariantCount={campaign.adVariantCount}
+            />
+          </div>
         </Section>
       </div>
     </>

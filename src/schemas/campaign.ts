@@ -82,3 +82,10 @@ export const updateCampaignSchema = z
   );
 
 export type UpdateCampaignInput = z.infer<typeof updateCampaignSchema>;
+
+/** What the delete dialog submits. The id is the whole payload. */
+export const deleteCampaignSchema = z.object({
+  id: z.string().min(1, 'The campaign is missing.'),
+});
+
+export type DeleteCampaignInput = z.infer<typeof deleteCampaignSchema>;

@@ -19,3 +19,14 @@ export type UpdateCampaignResult =
 export type UpdateCampaignState = UpdateCampaignResult | { ok: false; error: null };
 
 export const initialUpdateCampaignState: UpdateCampaignState = { ok: false, error: null };
+
+/**
+ * No `ok: true` variant, unlike the other actions here: `deleteCampaign` ends in
+ * a `redirect`, so a success never renders on the client. An `ok: true` branch
+ * would be unreachable code that every consumer still has to narrow against.
+ */
+export type DeleteCampaignResult = { ok: false; error: string };
+
+export type DeleteCampaignState = DeleteCampaignResult | { ok: false; error: null };
+
+export const initialDeleteCampaignState: DeleteCampaignState = { ok: false, error: null };
