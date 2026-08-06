@@ -9,10 +9,13 @@ datasource db {
 
 model Campaign {
   id             String    @id @default(cuid())
-  keyword        String
+  url            String
+  description    String
+  targetAudience String
   seoTitle       String
   seoDescription String
   createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
   utmLinks       UtmLink[]
 }
 
