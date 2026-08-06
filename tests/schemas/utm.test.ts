@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { UTM_VALUE_MAX } from '@/domain/utm';
 
-import { createUtmLinkSchema, deleteUtmLinkSchema } from './utm';
+import { createUtmLinkSchema, deleteUtmLinkSchema } from '@/schemas/utm';
 
 const valid = {
   campaignId: 'clx123',

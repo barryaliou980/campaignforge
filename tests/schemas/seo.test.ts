@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { analyzeUrlSchema, pageAnalysisSchema } from './seo';
+import { analyzeUrlSchema, pageAnalysisSchema } from '@/schemas/seo';
 
 describe('analyzeUrlSchema', () => {
   it('canonicalises a bare host', () => {
