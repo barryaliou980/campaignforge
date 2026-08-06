@@ -5,20 +5,29 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  CampaignForge palette — "measuring instrument".
-  Built from the product's own materials: anchor-tag blue for actions,
-  cool paper grey for the workspace, and SERP-style status colours for the
-  character-count meters (pine = within limits, amber = close, red = over).
-  Deliberately not the default shadcn violet.
+  CampaignForge - "the measure".
+
+  Every artifact this tool produces is text written against a hard limit: a title
+  Google cuts at 60 characters, a Google Ads headline that dies at 30. So the
+  interface is built like a measuring instrument, and colour follows one rule:
+
+    - Ink on putty carries the whole interface. The primary action is ink, not a
+      brand hue, so nothing competes with a reading.
+    - Green / amber / red belong to the meters and to status. If something on
+      screen is saturated, it is telling you where you stand against a limit.
+    - Platform previews render in the platform's own colours, quarantined inside
+      their frame - a SERP preview is only useful if it looks like a SERP.
+
+  Every text colour below clears 4.5:1 on the surfaces it is used on.
 */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --font-sans: var(--font-public-sans);
-  --font-mono: var(--font-jetbrains-mono);
-  --font-display: var(--font-bricolage);
-  --font-heading: var(--font-bricolage);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-display: var(--font-archivo);
+  --font-heading: var(--font-plex-sans);
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -39,6 +48,25 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  /* The bench the sheets sit on, and the hairlines drawn on it. */
+  --color-ground-deep: var(--ground-deep);
+  --color-rule-faint: var(--rule-faint);
+  --color-field: var(--field);
+
+  /* Meters own the chroma. */
+  --color-meter-rail: var(--meter-rail);
+  --color-meter-idle: var(--meter-idle);
+  --color-meter-ideal: var(--meter-ideal);
+  --color-meter-near: var(--meter-near);
+  --color-meter-over: var(--meter-over);
+  --color-meter-band: var(--meter-band);
+
+  /* Borrowed, on purpose, and only inside a preview frame. */
+  --color-serp-surface: var(--serp-surface);
+  --color-serp-link: var(--serp-link);
+  --color-serp-url: var(--serp-url);
+  --color-serp-text: var(--serp-text);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -54,97 +82,147 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Instruments have tight corners. */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.5);
+  --radius-4xl: calc(var(--radius) * 3);
+}
+
+/* The AI call runs 2–4s, so its progress bar rides the same rail as the meters. */
+@theme {
+  --animate-sweep: sweep 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+
+  @keyframes sweep {
+    0% {
+      transform: translateX(-110%);
+    }
+    100% {
+      transform: translateX(460%);
+    }
+  }
 }
 
 :root {
-  --radius: 0.375rem;
+  --radius: 0.25rem;
 
-  --background: oklch(0.9533 0.0025 165.07); /* #EEF0EF paper */
-  --foreground: oklch(0.1993 0.0111 260.66); /* #13161B ink */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.1993 0.0111 260.66);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.1993 0.0111 260.66);
+  --background: oklch(0.8941 0.0139 92.99); /* #DFDCD2 putty bench */
+  --ground-deep: oklch(0.842 0.017 91.57); /* #CFCBBF */
+  --foreground: oklch(0.217 0.0038 106.71); /* #1A1A18 ink */
+  --card: oklch(0.9848 0.0054 95.1); /* #FBFAF6 sheet */
+  --card-foreground: oklch(0.217 0.0038 106.71);
+  --popover: oklch(0.9848 0.0054 95.1);
+  --popover-foreground: oklch(0.217 0.0038 106.71);
 
-  --primary: oklch(0.4731 0.2267 265.79); /* #1F45D8 cobalt */
-  --primary-foreground: oklch(0.9843 0.003 264);
-  --secondary: oklch(0.9189 0.0038 165);
-  --secondary-foreground: oklch(0.1993 0.0111 260.66);
-  --muted: oklch(0.9189 0.0038 165);
-  --muted-foreground: oklch(0.49 0.0217 258.37); /* #59616D */
-  --accent: oklch(0.9189 0.0038 165);
-  --accent-foreground: oklch(0.4731 0.2267 265.79);
+  /* The action colour is the ink itself. */
+  --primary: oklch(0.217 0.0038 106.71);
+  --primary-foreground: oklch(0.9848 0.0054 95.1);
+  --secondary: oklch(0.9547 0.0095 93.57); /* #F2F0E9 sunk paper */
+  --secondary-foreground: oklch(0.217 0.0038 106.71);
+  --muted: oklch(0.9547 0.0095 93.57);
+  --muted-foreground: oklch(0.4722 0.0126 106.87); /* #5C5C54 graphite */
+  --accent: oklch(0.9547 0.0095 93.57);
+  --accent-foreground: oklch(0.217 0.0038 106.71);
+  --field: oklch(0.9547 0.0095 93.57);
 
-  --destructive: oklch(0.5003 0.1821 29.51); /* #B42318 */
-  --valid: oklch(0.4825 0.0953 166.27); /* #0F6F52 pine */
-  --warning: oklch(0.5446 0.1159 70.23); /* #9A6206 amber */
+  --destructive: oklch(0.4915 0.1527 29.18); /* #A63328 brick */
+  --valid: oklch(0.4717 0.0927 161.08); /* #1C6B4A pine */
+  --warning: oklch(0.4944 0.0975 79.08); /* #7F5A0E ochre */
 
-  --border: oklch(0.8847 0.0051 164.99);
-  --input: oklch(0.8469 0.0061 170.42);
-  --ring: oklch(0.4731 0.2267 265.79);
+  --border: oklch(0.8137 0.0184 92.72); /* #C6C2B5 rule */
+  --rule-faint: oklch(0.9091 0.0151 94.21); /* #E4E1D6 */
+  --input: oklch(0.8137 0.0184 92.72);
+  --ring: oklch(0.217 0.0038 106.71);
 
-  --chart-1: oklch(0.4731 0.2267 265.79);
-  --chart-2: oklch(0.4825 0.0953 166.27);
-  --chart-3: oklch(0.5446 0.1159 70.23);
-  --chart-4: oklch(0.5003 0.1821 29.51);
-  --chart-5: oklch(0.49 0.0217 258.37);
+  --meter-rail: oklch(0.9091 0.0151 94.21);
+  --meter-idle: oklch(0.6304 0.0146 106.81); /* #8A8A80, graphic only */
+  --meter-ideal: oklch(0.4717 0.0927 161.08);
+  --meter-near: oklch(0.4944 0.0975 79.08);
+  --meter-over: oklch(0.4915 0.1527 29.18);
+  --meter-band: oklch(0.4717 0.0927 161.08 / 12%);
 
-  --sidebar: oklch(0.9533 0.0025 165.07);
-  --sidebar-foreground: oklch(0.1993 0.0111 260.66);
-  --sidebar-primary: oklch(0.4731 0.2267 265.79);
-  --sidebar-primary-foreground: oklch(0.9843 0.003 264);
-  --sidebar-accent: oklch(0.9189 0.0038 165);
-  --sidebar-accent-foreground: oklch(0.1993 0.0111 260.66);
-  --sidebar-border: oklch(0.8847 0.0051 164.99);
-  --sidebar-ring: oklch(0.4731 0.2267 265.79);
+  --serp-surface: oklch(1 0 0);
+  --serp-link: oklch(0.3506 0.2216 269.09); /* #1A0DAB */
+  --serp-url: oklch(0.4663 0.1078 155.86); /* #0F6B3F */
+  --serp-text: oklch(0.3 0.005 260);
+
+  --chart-1: oklch(0.217 0.0038 106.71);
+  --chart-2: oklch(0.4717 0.0927 161.08);
+  --chart-3: oklch(0.4944 0.0975 79.08);
+  --chart-4: oklch(0.4915 0.1527 29.18);
+  --chart-5: oklch(0.4722 0.0126 106.87);
+
+  --sidebar: oklch(0.8941 0.0139 92.99);
+  --sidebar-foreground: oklch(0.217 0.0038 106.71);
+  --sidebar-primary: oklch(0.217 0.0038 106.71);
+  --sidebar-primary-foreground: oklch(0.9848 0.0054 95.1);
+  --sidebar-accent: oklch(0.9547 0.0095 93.57);
+  --sidebar-accent-foreground: oklch(0.217 0.0038 106.71);
+  --sidebar-border: oklch(0.8137 0.0184 92.72);
+  --sidebar-ring: oklch(0.217 0.0038 106.71);
 }
 
+/*
+  Nothing toggles this yet - the app ships light. It is kept in step with the
+  light palette so enabling it later is a one-line change, not a repaint.
+*/
 .dark {
-  --background: oklch(0.1634 0.0091 264.28); /* #0C0E12 night */
-  --foreground: oklch(0.9389 0.0063 255.48); /* #E8EBEF */
-  --card: oklch(0.2168 0.0151 261.62); /* #161A21 */
-  --card-foreground: oklch(0.9389 0.0063 255.48);
-  --popover: oklch(0.2593 0.0185 262.17); /* #1F242D */
-  --popover-foreground: oklch(0.9389 0.0063 255.48);
+  --background: oklch(0.2018 0.0152 107.69); /* #17170F */
+  --ground-deep: oklch(0.1705 0.0139 107.78);
+  --foreground: oklch(0.9449 0.0135 97.45); /* #EFEDE3 */
+  --card: oklch(0.2498 0.011 107.17); /* #22221C */
+  --card-foreground: oklch(0.9449 0.0135 97.45);
+  --popover: oklch(0.2866 0.0124 107.16);
+  --popover-foreground: oklch(0.9449 0.0135 97.45);
 
-  --primary: oklch(0.7328 0.1377 271.68); /* #8AA2FF */
-  --primary-foreground: oklch(0.1634 0.0091 264.28);
-  --secondary: oklch(0.2593 0.0185 262.17);
-  --secondary-foreground: oklch(0.9389 0.0063 255.48);
-  --muted: oklch(0.2593 0.0185 262.17);
-  --muted-foreground: oklch(0.7124 0.0215 257.49); /* #9AA3B0 */
-  --accent: oklch(0.2593 0.0185 262.17);
-  --accent-foreground: oklch(0.7328 0.1377 271.68);
+  --primary: oklch(0.9449 0.0135 97.45);
+  --primary-foreground: oklch(0.2018 0.0152 107.69);
+  --secondary: oklch(0.2866 0.0124 107.16);
+  --secondary-foreground: oklch(0.9449 0.0135 97.45);
+  --muted: oklch(0.2866 0.0124 107.16);
+  --muted-foreground: oklch(0.7172 0.0158 98.37); /* #A6A499 */
+  --accent: oklch(0.2866 0.0124 107.16);
+  --accent-foreground: oklch(0.9449 0.0135 97.45);
+  --field: oklch(0.2866 0.0124 107.16);
 
-  --destructive: oklch(0.7096 0.1536 27.31); /* #F2776B */
-  --valid: oklch(0.7291 0.1186 166.55); /* #4FBF97 */
-  --warning: oklch(0.7548 0.1354 77.13); /* #DFA33C */
+  --destructive: oklch(0.7213 0.1359 27.48); /* #EE8175 */
+  --valid: oklch(0.7369 0.1124 162.7); /* #5FC095 */
+  --warning: oklch(0.755 0.1287 79.04); /* #DBA544 */
 
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.7328 0.1377 271.68);
+  --border: oklch(0.3455 0.0152 107.17);
+  --rule-faint: oklch(0.3028 0.0122 107.11);
+  --input: oklch(0.3455 0.0152 107.17);
+  --ring: oklch(0.9449 0.0135 97.45);
 
-  --chart-1: oklch(0.7328 0.1377 271.68);
-  --chart-2: oklch(0.7291 0.1186 166.55);
-  --chart-3: oklch(0.7548 0.1354 77.13);
-  --chart-4: oklch(0.7096 0.1536 27.31);
-  --chart-5: oklch(0.7124 0.0215 257.49);
+  --meter-rail: oklch(0.3028 0.0122 107.11);
+  --meter-idle: oklch(0.5765 0.015 106.86);
+  --meter-ideal: oklch(0.7369 0.1124 162.7);
+  --meter-near: oklch(0.755 0.1287 79.04);
+  --meter-over: oklch(0.7213 0.1359 27.48);
+  --meter-band: oklch(0.7369 0.1124 162.7 / 14%);
 
-  --sidebar: oklch(0.2168 0.0151 261.62);
-  --sidebar-foreground: oklch(0.9389 0.0063 255.48);
-  --sidebar-primary: oklch(0.7328 0.1377 271.68);
-  --sidebar-primary-foreground: oklch(0.1634 0.0091 264.28);
-  --sidebar-accent: oklch(0.2593 0.0185 262.17);
-  --sidebar-accent-foreground: oklch(0.9389 0.0063 255.48);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.7328 0.1377 271.68);
+  --serp-surface: oklch(0.2498 0.011 107.17);
+  --serp-link: oklch(0.7799 0.1111 269.59); /* #9BB4FF */
+  --serp-url: oklch(0.768 0.0992 157.63); /* #7BC79B */
+  --serp-text: oklch(0.82 0.008 100);
+
+  --chart-1: oklch(0.9449 0.0135 97.45);
+  --chart-2: oklch(0.7369 0.1124 162.7);
+  --chart-3: oklch(0.755 0.1287 79.04);
+  --chart-4: oklch(0.7213 0.1359 27.48);
+  --chart-5: oklch(0.7172 0.0158 98.37);
+
+  --sidebar: oklch(0.2498 0.011 107.17);
+  --sidebar-foreground: oklch(0.9449 0.0135 97.45);
+  --sidebar-primary: oklch(0.9449 0.0135 97.45);
+  --sidebar-primary-foreground: oklch(0.2018 0.0152 107.69);
+  --sidebar-accent: oklch(0.2866 0.0124 107.16);
+  --sidebar-accent-foreground: oklch(0.9449 0.0135 97.45);
+  --sidebar-border: oklch(0.3455 0.0152 107.17);
+  --sidebar-ring: oklch(0.9449 0.0135 97.45);
 }
 
 @layer base {
@@ -154,30 +232,36 @@
 
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "cv05" 1, "ss01" 1;
   }
 
   html {
     @apply font-sans;
   }
 
-  /* Display face carries the hierarchy; body face stays quiet. */
+  /*
+    Archivo is a variable family: the display sizes are pulled narrow so a long
+    SEO title still lands on two lines and reads like the label etched on an
+    instrument rather than a marketing banner.
+  */
   h1,
-  h2,
-  h3 {
-    @apply font-display tracking-tight text-balance;
+  h2 {
+    @apply font-display text-balance;
+    font-variation-settings: "wdth" 86;
+    letter-spacing: -0.02em;
+    line-height: 0.98;
   }
 
   h1 {
-    @apply text-3xl font-semibold sm:text-4xl;
+    @apply text-[2.5rem] font-extrabold sm:text-[3.5rem];
   }
 
   h2 {
-    @apply text-xl font-semibold sm:text-2xl;
+    @apply text-2xl font-bold sm:text-[1.75rem];
   }
 
+  /* h3 stays in the body face - three faces in one card is one too many. */
   h3 {
-    @apply text-base font-semibold sm:text-lg;
+    @apply text-base leading-snug font-semibold;
   }
 
   /* Numbers in counters and tables must not jitter as they change. */
@@ -187,12 +271,134 @@
   }
 
   ::selection {
-    @apply bg-primary text-primary-foreground;
+    @apply bg-foreground text-background;
   }
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
+}
+
+/*
+  The ruler motif: a minor tick every 6px, a major one every 30px. Runs along
+  the header edge and down the side of every section, so the chrome of the page
+  is literally a scale. Declared as utilities so they take responsive variants -
+  the vertical scale only earns its space on wide screens.
+*/
+@utility tick-rule {
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--color-border) 0 1px,
+      transparent 1px 30px
+    ),
+    repeating-linear-gradient(
+      to right,
+      var(--color-border) 0 1px,
+      transparent 1px 6px
+    );
+  background-size:
+    100% 100%,
+    100% 45%;
+  background-position:
+    bottom left,
+    bottom left;
+  background-repeat: repeat-x;
+}
+
+@utility tick-rule-vertical {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-border) 0 5px,
+    transparent 5px 11px
+  );
+  background-size: 1px 100%;
+  background-position: left top;
+  background-repeat: repeat-y;
+}
+
+@layer components {
+  /*
+    Archivo pulled to the same narrow width the headings use, for the display
+    moments that are not headings — the wordmark, the platform switches.
+  */
+  .display-narrow {
+    @apply font-display;
+    font-variation-settings: "wdth" 86;
+    letter-spacing: -0.01em;
+  }
+
+  /* Engraved micro-label. Every field and section is named in this voice. */
+  .eyebrow {
+    @apply text-muted-foreground font-mono text-[0.6875rem] leading-none font-medium tracking-[0.14em] uppercase;
+  }
+}
+
+/*
+  Unlayered on purpose: these restyle the generated primitives in
+  `components/ui/`, which must not be edited by hand. Unlayered rules outrank
+  Tailwind's utility layer, so they win over the utilities baked into those
+  files without an `!important` on every line. Keep this block small and
+  material-only - layout stays at the call site.
+*/
+[data-slot="card"] {
+  --card-spacing: --spacing(5);
+  box-shadow:
+    0 1px 0 0 --alpha(var(--color-foreground) / 4%),
+    0 18px 32px -28px --alpha(var(--color-foreground) / 45%);
+}
+
+@media (width >= 40rem) {
+  [data-slot="card"] {
+    --card-spacing: --spacing(7);
+  }
+}
+
+[data-slot="card-footer"] {
+  background-color: var(--color-secondary);
+  border-top-color: var(--color-border);
+}
+
+/* Fields read as milled slots in the sheet, not as floating outlines. */
+[data-slot="input"],
+[data-slot="textarea"] {
+  background-color: var(--color-field);
+  border-color: var(--color-border);
+  box-shadow: inset 0 1px 0 0 --alpha(var(--color-foreground) / 7%);
+}
+
+[data-slot="input"]:focus-visible,
+[data-slot="textarea"]:focus-visible {
+  background-color: var(--color-card);
+  border-color: var(--color-ring);
+}
+
+[data-slot="input"][aria-invalid="true"],
+[data-slot="textarea"][aria-invalid="true"] {
+  border-color: var(--color-destructive);
+}
+
+/* Field names are engraved labels, in the same voice as the section eyebrows. */
+[data-slot="label"] {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+/*
+  The wash is ink, like everything else on the bench - not neutral black. The
+  generated 10% is too light to read as modal on a putty background, so the
+  page behind stays legible enough to compete with the sheet on top of it.
+*/
+[data-slot="dialog-overlay"] {
+  background-color: --alpha(var(--color-foreground) / 45%);
+}
+
+[data-slot="dialog-content"] {
+  box-shadow: 0 24px 48px -24px --alpha(var(--color-foreground) / 55%);
 }
 
 @media (prefers-reduced-motion: reduce) {

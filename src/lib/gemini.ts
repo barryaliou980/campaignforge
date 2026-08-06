@@ -1,6 +1,6 @@
 import { GoogleGenAI, type Schema } from '@google/genai';
 
-export const GEMINI_MODEL = 'gemini-2.0-flash';
+export const GEMINI_MODEL = 'gemini-3.6-flash';
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -48,13 +48,26 @@ function toGeminiError(error: unknown): GeminiError {
   return new GeminiError('unavailable', message);
 }
 
+export interface GenerateJsonOptions {
+  /**
+   * Overrides the default budget. Calls that ask for a lot of output need it:
+   * a single SEO draft answers in 2-4s, but generating eight ad variants measured
+   * 15-21s against this model.
+   */
+  timeoutMs?: number;
+}
+
 /**
  * Runs a prompt against Gemini and returns the raw JSON text of the response.
  * Parsing and validation are the caller's responsibility.
  */
-export async function generateJson(prompt: string, responseSchema: Schema): Promise<string> {
+export async function generateJson(
+  prompt: string,
+  responseSchema: Schema,
+  options: GenerateJsonOptions = {},
+): Promise<string> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? REQUEST_TIMEOUT_MS);
 
   try {
     const response = await getClient().models.generateContent({

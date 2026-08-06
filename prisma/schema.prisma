@@ -9,11 +9,15 @@ datasource db {
 
 model Campaign {
   id             String    @id @default(cuid())
-  keyword        String
+  url            String
+  description    String
+  targetAudience String
   seoTitle       String
   seoDescription String
   createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
   utmLinks       UtmLink[]
+  adVariants     AdVariant[]
 }
 
 model UtmLink {
@@ -25,6 +29,19 @@ model UtmLink {
   utmMedium   String
   utmCampaign String
   finalUrl    String
+  createdAt   DateTime @default(now())
+
+  @@index([campaignId])
+}
+
+model AdVariant {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  platform    String
+  headline    String
+  description String
+  cta         String
   createdAt   DateTime @default(now())
 
   @@index([campaignId])
